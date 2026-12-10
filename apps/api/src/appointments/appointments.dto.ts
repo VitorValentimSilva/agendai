@@ -77,7 +77,7 @@ export class UpdateStatusDto {
   status: AppointmentStatus;
 }
 
-// ---------- Respostas ----------
+// * ---------- Responses ----------
 
 export class NamedRefDto {
   @ApiProperty() id: string;

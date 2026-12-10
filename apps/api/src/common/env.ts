@@ -1,4 +1,4 @@
-/** Leitura centralizada e tipada das variáveis de ambiente. */
+/** Central, typed access to the environment variables. */
 function required(name: string, fallbackForDev?: string): string {
   const value = process.env[name];
   if (value && value.length > 0) return value;
@@ -28,42 +28,42 @@ export const env = {
   get cronSecret() {
     return process.env.CRON_SECRET ?? '';
   },
-  /** Slug do negócio servido pelas rotas públicas (instalação white-label = 1 negócio). */
+  /** Slug of the business served by the public routes (white-label install = 1 business). */
   get businessSlug() {
     return process.env.BUSINESS_SLUG ?? 'navalha-de-ouro';
   },
-  /** Segredo compartilhado com o proxy do Next para repassar o IP real do cliente. */
+  /** Secret shared with the Next proxy to forward the real client IP. */
   get proxySecret() {
     return process.env.PROXY_SECRET ?? '';
   },
-  /** Domínio raiz dos subdomínios (ex.: agendai.com.br → navalha.agendai.com.br). Opcional. */
+  /** Root domain for subdomains (e.g. agendai.com.br → navalha.agendai.com.br). Optional. */
   get rootDomain() {
     return (process.env.ROOT_DOMAIN ?? '').trim().toLowerCase().replace(/^\./, '');
   },
-  /** URL pública da API (usada em webhooks e no OAuth do Google). */
+  /** Public URL of the API (used in webhooks and in the Google OAuth). */
   get publicApiUrl() {
     return (process.env.PUBLIC_API_URL ?? `http://localhost:${int('PORT', 3001)}`).replace(/\/$/, '');
   },
-  /** Chave para cifrar tokens de terceiros (32 bytes em base64). Em dev, derivada do JWT_SECRET. */
+  /** Key that encrypts third-party tokens (32 bytes in base64). In development, derived from JWT_SECRET. */
   get encryptionKey() {
     return process.env.ENCRYPTION_KEY ?? '';
   },
-  // ---------- WhatsApp Cloud API (Meta) — sem token, usa o modo simulado ----------
+  // * ---------- WhatsApp Cloud API (Meta) — without a token, simulated mode ----------
   get whatsappToken() {
     return process.env.WHATSAPP_TOKEN ?? '';
   },
   get whatsappPhoneNumberId() {
     return process.env.WHATSAPP_PHONE_NUMBER_ID ?? '';
   },
-  /** App Secret do app da Meta: valida a assinatura X-Hub-Signature-256 do webhook. */
+  /** Meta app secret: validates the X-Hub-Signature-256 webhook signature. */
   get whatsappAppSecret() {
     return process.env.WHATSAPP_APP_SECRET ?? '';
   },
-  /** Token escolhido por você para a verificação inicial do webhook na Meta. */
+  /** Token you choose for the initial webhook verification with Meta. */
   get whatsappVerifyToken() {
     return process.env.WHATSAPP_VERIFY_TOKEN ?? '';
   },
-  /** Templates aprovados (mensagens iniciadas pelo negócio fora da janela de 24h exigem template). */
+  /** Approved templates (business-initiated messages outside the 24h window require a template). */
   get whatsappReminderTemplate() {
     return process.env.WHATSAPP_REMINDER_TEMPLATE ?? '';
   },
@@ -76,12 +76,12 @@ export const env = {
   get whatsappApiVersion() {
     return process.env.WHATSAPP_API_VERSION ?? 'v21.0';
   },
-  // ---------- Mercado Pago (Pix) — sem token, usa o modo simulado ----------
-  /** Token padrão da plataforma (cada negócio pode cadastrar o próprio no painel). */
+  // * ---------- Mercado Pago (Pix) — without a token, simulated mode ----------
+  /** Default platform token (each business can set its own in the dashboard). */
   get mpAccessToken() {
     return process.env.MP_ACCESS_TOKEN ?? '';
   },
-  /** OAuth da aplicação da plataforma ("Conectar Mercado Pago" por negócio). */
+  /** OAuth of the platform application (per-business "Conectar Mercado Pago"). */
   get mpClientId() {
     return process.env.MP_CLIENT_ID ?? '';
   },
@@ -91,11 +91,11 @@ export const env = {
   get mpOAuthEnabled() {
     return Boolean(process.env.MP_CLIENT_ID && process.env.MP_CLIENT_SECRET);
   },
-  /** Chave secreta das notificações (Webhooks) do Mercado Pago, para validar x-signature. */
+  /** Mercado Pago notifications (Webhooks) secret key, to validate x-signature. */
   get mpWebhookSecret() {
     return process.env.MP_WEBHOOK_SECRET ?? '';
   },
-  // ---------- Google Calendar (OAuth) — sem credenciais, a sincronização fica desativada ----------
+  // * ---------- Google Calendar (OAuth) — without credentials, sync is disabled ----------
   get googleClientId() {
     return process.env.GOOGLE_CLIENT_ID ?? '';
   },
@@ -103,8 +103,8 @@ export const env = {
     return process.env.GOOGLE_CLIENT_SECRET ?? '';
   },
   /**
-   * Permite integrações simuladas (Pix "simular pagamento", etc.). Padrão: sim fora de produção.
-   * Em produção, só o negócio de demonstração usa simulação, a não ser que ALLOW_SIMULATIONS=true.
+   * Allows simulated integrations (Pix "simulate payment", etc.). Default: yes outside production.
+   * In production, only the demo business uses simulation, unless ALLOW_SIMULATIONS=true.
    */
   get allowSimulations() {
     const raw = process.env.ALLOW_SIMULATIONS;
@@ -112,7 +112,7 @@ export const env = {
     if (raw === 'false') return false;
     return process.env.NODE_ENV !== 'production';
   },
-  /** Upstash Redis (rate limit distribuído). Aceita os nomes da integração da Vercel (KV_*). */
+  /** Upstash Redis (distributed rate limit). Also accepts the Vercel integration names (KV_*). */
   get upstashRestUrl() {
     return process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
   },

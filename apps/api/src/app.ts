@@ -1,6 +1,6 @@
 /**
- * Entrypoint da API. O nome `src/app.ts` segue a convenção que a Vercel
- * reconhece automaticamente para projetos NestJS (zero configuration).
+ * API entrypoint. The `src/app.ts` name follows the convention Vercel
+ * detects automatically for NestJS projects (zero configuration).
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -14,8 +14,8 @@ async function bootstrap(): Promise<void> {
   await app.listen(env.port);
 }
 
-// Sem top-level await: a Vercel carrega este arquivo com require(), que não aceita
-// módulos ESM com await no topo (ERR_REQUIRE_ASYNC_MODULE).
+// ! No top-level await: Vercel loads this file with require(), which does not accept
+// ! ESM modules with top-level await (ERR_REQUIRE_ASYNC_MODULE).
 bootstrap().catch((error: unknown) => {
   console.error('Falha ao iniciar a API', error);
   process.exit(1);

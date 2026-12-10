@@ -1,7 +1,7 @@
 /**
- * Dados fictícios da demonstração: "Barbearia Navalha de Ouro" (Campinas – SP).
- * Tudo é gerado com datas relativas a "agora", com um gerador pseudoaleatório
- * de semente fixa para o resultado ser estável entre execuções.
+ * Fictional demo data: "Barbearia Navalha de Ouro" (Campinas – SP).
+ * Everything is generated with dates relative to "now", using a pseudo-random generator
+ * with a fixed seed so the result is stable between runs.
  */
 import type { AppointmentStatus, PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
@@ -103,12 +103,12 @@ export interface SeedSummary {
   appointments: number;
 }
 
-/** Apaga os dados do negócio demo (se existirem) e recria tudo relativo a `now`. */
+/** Deletes the demo business data (if any) and recreates everything relative to `now`. */
 export async function resetDemo(prisma: PrismaClient, now = new Date()): Promise<SeedSummary> {
   const rand = mulberry32(20261103);
   const pick = <T>(arr: readonly T[]): T => arr[Math.floor(rand() * arr.length)]!;
 
-  // Remove o negócio demo (cascata nos dados ligados a ele).
+  // * Removes the demo business (cascades to the data linked to it).
   await prisma.$transaction([
     prisma.appointment.deleteMany({ where: { business: { slug: DEMO_SLUG } } }),
     prisma.user.deleteMany({ where: { OR: [{ business: { slug: DEMO_SLUG } }, { email: { in: [DEMO_OWNER_EMAIL, DEMO_BARBER_EMAIL] } }] } }),
@@ -181,7 +181,7 @@ export async function resetDemo(prisma: PrismaClient, now = new Date()): Promise
     ],
   });
 
-  // Clientes
+  // * Customers
   const customers: string[] = [];
   const usedNames = new Set<string>();
   while (customers.length < 40) {
@@ -201,11 +201,11 @@ export async function resetDemo(prisma: PrismaClient, now = new Date()): Promise
     customers.push(c.id);
   }
 
-  // Bloqueios
+  // * Time off
   const today = toLocalDate(now, TZ);
-  const holiday = nextWeekday(addCalendarDays(today, 9), 3); // uma quarta, ~10 dias à frente
-  const rafaelOff = nextWeekday(addCalendarDays(today, 4), 5); // uma sexta à frente
-  const lucasCourse = nextWeekday(addCalendarDays(today, -12), 4); // uma quinta passada
+  const holiday = nextWeekday(addCalendarDays(today, 9), 3); // * a Wednesday, ~10 days ahead
+  const rafaelOff = nextWeekday(addCalendarDays(today, 4), 5); // * a Friday ahead
+  const lucasCourse = nextWeekday(addCalendarDays(today, -12), 4); // * a past Thursday
   const timeOffs = [
     { professionalId: null, start: localMinuteToInstant(holiday, 0, TZ), end: localMinuteToInstant(addCalendarDays(holiday, 1), 0, TZ), reason: 'Feriado municipal (fictício)' },
     { professionalId: professionals[0]!.id, start: localMinuteToInstant(rafaelOff, H(13), TZ), end: localMinuteToInstant(rafaelOff, H(19), TZ), reason: 'Consulta médica' },
@@ -215,7 +215,7 @@ export async function resetDemo(prisma: PrismaClient, now = new Date()): Promise
     data: timeOffs.map((t) => ({ businessId: business.id, professionalId: t.professionalId, startsAt: t.start, endsAt: t.end, reason: t.reason })),
   });
 
-  // Agendamentos: últimos 30 dias e próximos 14
+  // * Appointments: last 30 days and next 14
   const weights: Array<[ServiceKey, number]> = [
     ['corte', 34], ['combo', 24], ['barba', 16], ['pezinho', 9], ['sobrancelha', 9], ['pigmentacao', 8],
   ];
@@ -240,7 +240,7 @@ export async function resetDemo(prisma: PrismaClient, now = new Date()): Promise
   for (let offset = -30; offset <= 14; offset++) {
     const day = addCalendarDays(today, offset);
     const weekday = weekdayOf(day);
-    // Ocupação: passado ~60%, sexta/sábado mais cheios, futuro vai esvaziando.
+    // * Occupancy: past ~60%, Friday/Saturday busier, future slowly emptying.
     const base = offset < 0 ? 0.58 : offset === 0 ? 0.55 : Math.max(0.12, 0.5 - offset * 0.03);
     const fill = Math.min(0.85, base + (weekday === 5 || weekday === 6 ? 0.15 : 0));
 
@@ -278,7 +278,7 @@ export async function resetDemo(prisma: PrismaClient, now = new Date()): Promise
           } else {
             cursor += 15 * (1 + Math.floor(rand() * 3));
           }
-          // Arredonda para a grade de 15 minutos
+          // * Round to the 15-minute grid
           cursor = Math.ceil(cursor / 15) * 15;
         }
       }
@@ -312,8 +312,8 @@ function nextWeekday(from: LocalDate, weekday: number): LocalDate {
 }
 
 /**
- * Histórico de WhatsApp (modo simulado) e fila de espera, para o painel não começar vazio:
- * lembretes dos agendamentos das próximas 24h, algumas respostas "1" e uma inscrição na fila.
+ * WhatsApp history (simulated mode) and waitlist, so the dashboard does not start empty:
+ * reminders for the appointments in the next 24h, a few "1" replies and one waitlist entry.
  */
 async function seedMessagesAndWaitlist(
   prisma: PrismaClient,
@@ -370,7 +370,7 @@ async function seedMessagesAndWaitlist(
     }
   }
 
-  // Fila de espera: dois clientes querendo um sábado
+  // * Waitlist: two customers wanting a Saturday
   const saturday = (() => {
     const today = toLocalDate(now, TZ);
     return addCalendarDays(today, ((6 - weekdayOf(today) + 7) % 7) || 7);

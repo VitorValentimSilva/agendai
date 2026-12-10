@@ -15,14 +15,14 @@ export interface CreatePixInput {
   payerEmail: string;
   payerFirstName: string;
   externalReference: string;
-  /** Validade do Pix no Mercado Pago (mínimo 30 min, exigência da API). */
+  /** Pix validity on Mercado Pago (minimum 30 min, required by the API). */
   expirationMinutes: number;
   idempotencyKey: string;
 }
 
 /**
- * Status da order (Orders API): created, action_required, processing, processed, canceled, failed,
- * refunded, charged_back. status_detail traz o detalhe (ex.: waiting_transfer, accredited, expired).
+ * Order status (Orders API): created, action_required, processing, processed, canceled, failed,
+ * refunded, charged_back. status_detail has the detail (e.g. waiting_transfer, accredited, expired).
  */
 export interface OrderStatus {
   status: string;
@@ -30,7 +30,7 @@ export interface OrderStatus {
   externalReference: string | null;
 }
 
-/** Resposta do /oauth/token (Authorization code ou refresh). */
+/** /oauth/token response (authorization code or refresh). */
 export interface MercadoPagoOAuthTokens {
   accessToken: string;
   refreshToken: string;
@@ -41,9 +41,9 @@ export interface MercadoPagoOAuthTokens {
 const money = (cents: number) => (cents / 100).toFixed(2);
 
 /**
- * Cliente mínimo da Orders API do Mercado Pago (Checkout Transparente) para Pix.
- * A Payments API (/v1/payments) está sendo descontinuada; o webhook é configurado no painel
- * (evento "Order") e as notificações chegam com type=order.
+ * Minimal client of the Mercado Pago Orders API (Checkout Transparente) for Pix.
+ * The Payments API (/v1/payments) is being deprecated; the webhook is set up in the dashboard
+ * ("Order" event) and notifications arrive with type=order.
  */
 @Injectable()
 export class MercadoPagoClient {
@@ -112,13 +112,13 @@ export class MercadoPagoClient {
     return { status: data.status, statusDetail: data.status_detail ?? null, externalReference: data.external_reference ?? null };
   }
 
-  // ---------- OAuth (contas dos negócios conectadas à aplicação da plataforma) ----------
+  // * ---------- OAuth (business accounts connected to the platform application) ----------
 
   get oauthRedirectUri(): string {
     return `${env.publicApiUrl}/integrations/mercadopago/callback`;
   }
 
-  /** URL em que o dono do negócio faz login no Mercado Pago e autoriza a plataforma. */
+  /** URL where the business owner logs in to Mercado Pago and authorizes the platform. */
   oauthUrl(state: string): string {
     const params = new URLSearchParams({
       client_id: env.mpClientId,
@@ -134,7 +134,7 @@ export class MercadoPagoClient {
     return this.tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: this.oauthRedirectUri });
   }
 
-  /** Renova o acesso (o Mercado Pago devolve um novo access_token E um novo refresh_token). */
+  /** Renews access (Mercado Pago returns a new access_token AND a new refresh_token). */
   refreshToken(refreshToken: string): Promise<MercadoPagoOAuthTokens> {
     return this.tokenRequest({ grant_type: 'refresh_token', refresh_token: refreshToken });
   }
@@ -165,12 +165,12 @@ export class MercadoPagoClient {
     };
   }
 
-  /** Reembolso total (POST /v1/orders/{id}/refund com body vazio). */
+  /** Full refund (POST /v1/orders/{id}/refund with an empty body). */
   async refund(accessToken: string, orderId: string, idempotencyKey: string): Promise<void> {
     await this.postAction(accessToken, orderId, 'refund', idempotencyKey);
   }
 
-  /** Cancela uma order ainda não paga (status created/action_required). */
+  /** Cancels an order that is not paid yet (status created/action_required). */
   async cancel(accessToken: string, orderId: string, idempotencyKey: string): Promise<void> {
     await this.postAction(accessToken, orderId, 'cancel', idempotencyKey);
   }
@@ -187,7 +187,7 @@ export class MercadoPagoClient {
     }
   }
 
-  /** Cobrança fictícia para o modo simulado (o QR é desenhado no site a partir do texto). */
+  /** Fake charge for simulated mode (the site draws the QR code from the text). */
   simulatedPix(amountCents: number, reference: string): PixCharge {
     const id = `sim_${randomBytes(6).toString('hex')}`;
     const value = (amountCents / 100).toFixed(2);

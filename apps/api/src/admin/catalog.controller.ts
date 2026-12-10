@@ -59,7 +59,7 @@ function toProfessional(p: ProfessionalRow): AdminProfessionalDto {
   };
 }
 
-/** Valida intervalos: fim > início e sem sobreposição no mesmo dia. */
+/** Validates intervals: end > start and no overlap on the same day. */
 export function validateWorkingHours(items: WorkingHoursItemDto[]): void {
   for (const it of items) {
     if (it.endMinute <= it.startMinute) throw new BadRequestException('Cada intervalo precisa terminar depois de começar.');
@@ -82,7 +82,7 @@ export class CatalogController {
     private readonly businesses: BusinessService,
   ) {}
 
-  // ---------------- Serviços ----------------
+  // * ---------------- Services ----------------
 
   @Get('services')
   @ApiOkResponse({ type: [AdminServiceDto] })
@@ -144,7 +144,7 @@ export class CatalogController {
     else await this.prisma.service.delete({ where: { id } });
   }
 
-  // ---------------- Profissionais ----------------
+  // * ---------------- Professionals ----------------
 
   @Get('professionals')
   @ApiOkResponse({ type: [AdminProfessionalDto] })
@@ -154,7 +154,7 @@ export class CatalogController {
       include: professionalInclude,
       orderBy: [{ active: 'desc' }, { sortOrder: 'asc' }, { name: 'asc' }],
     });
-    // Profissional vê a equipe, mas não os e-mails/comissões/integrações dos colegas.
+    // ! A professional sees the team, but not their colleagues' e-mails/commissions/integrations.
     return rows.map((r) => {
       const dto = toProfessional(r);
       if (user.role === 'OWNER' || r.id === user.professionalId) return dto;
@@ -233,7 +233,7 @@ export class CatalogController {
     return toProfessional(updated);
   }
 
-  // ---------------- Bloqueios ----------------
+  // * ---------------- Time off ----------------
 
   @Get('time-offs')
   @ApiOkResponse({ type: [TimeOffDto] })
@@ -288,7 +288,7 @@ export class CatalogController {
     await this.prisma.timeOff.delete({ where: { id } });
   }
 
-  // ---------------- Auxiliares ----------------
+  // * ---------------- Helpers ----------------
 
   private async assertService(user: SessionUser, id: string): Promise<void> {
     const found = await this.prisma.service.count({ where: { id, businessId: user.businessId } });

@@ -1,4 +1,4 @@
-/** Normaliza um WhatsApp brasileiro para apenas dígitos com DDI 55. */
+/** Normalizes a Brazilian WhatsApp number to digits only with the 55 country code. */
 export function normalizeWhatsapp(input: string): string {
   const digits = input.replace(/\D/g, '');
   if (digits.startsWith('55') && digits.length >= 12) return digits;
@@ -7,6 +7,6 @@ export function normalizeWhatsapp(input: string): string {
 
 export function isValidBrazilianWhatsapp(input: string): boolean {
   const digits = normalizeWhatsapp(input);
-  // 55 + DDD (2) + número (8 ou 9 dígitos)
+  // * 55 + area code (2) + number (8 or 9 digits)
   return /^55\d{2}9?\d{8}$/.test(digits);
 }

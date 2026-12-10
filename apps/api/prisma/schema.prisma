@@ -19,7 +19,7 @@ enum AppointmentStatus {
   COMPLETED
   CANCELED
   NO_SHOW
-  /// Aguardando pagamento Pix (bloqueia o horário até expirar)
+  /// Waiting for the Pix payment (holds the slot until it expires)
   PENDING_PAYMENT
 }
 
@@ -67,29 +67,29 @@ model Business {
   city                       String
   state                      String
   timezone                   String      @default("America/Sao_Paulo")
-  /// Intervalo entre o início de dois horários consecutivos (minutos)
+  /// Interval between the start of two consecutive slots (minutes)
   slotIntervalMinutes        Int         @default(30)
-  /// Antecedência mínima para agendar online (minutos)
+  /// Minimum notice to book online (minutes)
   minAdvanceMinutes          Int         @default(60)
-  /// Quantos dias à frente o cliente pode agendar
+  /// How many days ahead the customer can book
   maxAdvanceDays             Int         @default(30)
-  /// Até quantas horas antes o cliente pode cancelar/remarcar pelo link
+  /// Up to how many hours before the customer can cancel/reschedule through the link
   cancellationPolicyHours    Int         @default(2)
-  /// Segmento escolhido no cadastro (barbearia, salao, clinica, estudio)
+  /// Segment picked at sign-up (barbearia, salao, clinica, estudio)
   segment                    String      @default("barbearia")
-  /// Pix: nenhum, sinal (depositPercent) ou valor total
+  /// Pix: none, deposit (depositPercent) or full amount
   paymentMode                PaymentMode @default(NONE)
   depositPercent             Int         @default(30)
   paymentExpiryMinutes       Int         @default(30)
-  /// Access token do Mercado Pago do negócio, cifrado (AES-256-GCM)
+  /// The business's Mercado Pago access token, encrypted (AES-256-GCM)
   mercadoPagoTokenEnc        String?
-  /// OAuth ("Conectar Mercado Pago"): refresh token cifrado, validade do access token e conta conectada
+  /// OAuth ("Conectar Mercado Pago"): encrypted refresh token, access token expiry and connected account
   mercadoPagoRefreshTokenEnc String?
   mercadoPagoTokenExpiresAt  DateTime?   @db.Timestamptz(3)
   mercadoPagoUserId          String?
-  /// OAUTH (conectado pelo botão) ou MANUAL (token colado no painel)
+  /// OAUTH (connected with the button) or MANUAL (token pasted in the dashboard)
   mercadoPagoConnectedVia    String?
-  /// Lembretes automáticos por WhatsApp
+  /// Automatic WhatsApp reminders
   remindersEnabled           Boolean     @default(true)
   reminderHoursBefore        Int         @default(24)
   createdAt                  DateTime    @default(now()) @db.Timestamptz(3)
@@ -128,11 +128,11 @@ model Professional {
   avatarUrl             String?
   active                Boolean  @default(true)
   sortOrder             Int      @default(0)
-  /// Percentual de comissão sobre atendimentos concluídos
+  /// Commission percentage on completed appointments
   commissionPercent     Int      @default(40)
-  /// Token secreto do feed iCal (assinar no Google Agenda/Apple/Outlook)
+  /// Secret token of the iCal feed (subscribe in Google Calendar/Apple/Outlook)
   calendarFeedToken     String?  @unique
-  /// Google Calendar (OAuth): refresh token cifrado e agenda de destino
+  /// Google Calendar (OAuth): encrypted refresh token and target calendar
   googleRefreshTokenEnc String?
   googleCalendarId      String?
   googleEmail           String?
@@ -179,13 +179,13 @@ model ProfessionalService {
   @@id([professionalId, serviceId])
 }
 
-/// Intervalo de trabalho em horário local do negócio. Vários por dia são permitidos (ex.: manhã e tarde).
+/// Working interval in the business's local time. Several per day are allowed (e.g. morning and afternoon).
 model WorkingHours {
   id             String @id @default(cuid())
   professionalId String
-  /// 0 = domingo ... 6 = sábado
+  /// 0 = Sunday ... 6 = Saturday
   weekday        Int
-  /// Minutos desde 00:00 (ex.: 540 = 09:00)
+  /// Minutes since 00:00 (e.g. 540 = 09:00)
   startMinute    Int
   endMinute      Int
 
@@ -194,7 +194,7 @@ model WorkingHours {
   @@index([professionalId, weekday])
 }
 
-/// Bloqueio de agenda. Sem professionalId = vale para o negócio inteiro (ex.: feriado).
+/// Time off. Without professionalId it applies to the whole business (e.g. a holiday).
 model TimeOff {
   id             String   @id @default(cuid())
   businessId     String
@@ -214,7 +214,7 @@ model Customer {
   id         String   @id @default(cuid())
   businessId String
   name       String
-  /// Somente dígitos, com DDI (ex.: 5519999990000)
+  /// Digits only, with country code (e.g. 5519999990000)
   whatsapp   String
   email      String?
   notes      String?
@@ -244,11 +244,11 @@ model Appointment {
   manageToken    String            @unique
   notes          String?
   canceledAt     DateTime?         @db.Timestamptz(3)
-  /// Lembrete por WhatsApp já enviado
+  /// WhatsApp reminder already sent
   reminderSentAt DateTime?         @db.Timestamptz(3)
-  /// Como foi confirmado: WHATSAPP, PAINEL, PIX
+  /// How it was confirmed: WHATSAPP, PAINEL, PIX
   confirmedVia   String?
-  /// Evento correspondente no Google Calendar do profissional
+  /// Matching event in the professional's Google Calendar
   googleEventId  String?
   createdAt      DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
@@ -266,11 +266,11 @@ model Appointment {
   @@index([status, reminderSentAt, startsAt])
 }
 
-/// Cobrança Pix de um agendamento (sinal ou valor total)
+/// Pix charge for an appointment (deposit or full amount)
 model Payment {
   id                String        @id @default(cuid())
   appointmentId     String        @unique
-  /// MERCADO_PAGO ou SIMULATED
+  /// MERCADO_PAGO or SIMULATED
   provider          String
   providerPaymentId String?       @unique
   amountCents       Int
@@ -288,7 +288,7 @@ model Payment {
   @@index([status, expiresAt])
 }
 
-/// Histórico de mensagens de WhatsApp (enviadas e recebidas)
+/// WhatsApp message history (sent and received)
 model MessageLog {
   id                String           @id @default(cuid())
   businessId        String
@@ -299,7 +299,7 @@ model MessageLog {
   kind              String
   phone             String
   body              String
-  /// WHATSAPP_CLOUD ou SIMULATED
+  /// WHATSAPP_CLOUD or SIMULATED
   provider          String
   providerMessageId String?
   status            String           @default("sent")
@@ -314,15 +314,15 @@ model MessageLog {
   @@index([phone, createdAt])
 }
 
-/// Fila de espera: cliente quer um horário num dia sem vagas
+/// Waitlist: a customer wants a slot on a fully booked day
 model WaitlistEntry {
   id             String         @id @default(cuid())
   businessId     String
   serviceId      String
-  /// null = qualquer profissional
+  /// null = any professional
   professionalId String?
   customerId     String
-  /// Data desejada (AAAA-MM-DD no fuso do negócio)
+  /// Desired date (YYYY-MM-DD in the business time zone)
   date           String
   status         WaitlistStatus @default(ACTIVE)
   token          String         @unique

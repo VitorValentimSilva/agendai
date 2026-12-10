@@ -1,4 +1,4 @@
-/** Relatório por período — função pura (testada). */
+/** Report for a period — pure function (tested). */
 import type { AppointmentStatus } from '@prisma/client';
 
 export interface ReportRow {
@@ -38,11 +38,11 @@ export interface ReportTotals {
   canceled: number;
   revenueCents: number;
   commissionCents: number;
-  /** Receita menos comissões */
+  /** Revenue minus commissions */
   netRevenueCents: number;
 }
 
-/** Comissão arredondada ao centavo. */
+/** Commission rounded to the cent. */
 export const commissionOf = (revenueCents: number, percent: number) => Math.round((revenueCents * percent) / 100);
 
 export function buildReport(rows: ReportRow[]): { professionals: ProfessionalReport[]; services: ServiceReport[]; totals: ReportTotals } {
@@ -107,7 +107,7 @@ export function buildReport(rows: ReportRow[]): { professionals: ProfessionalRep
   };
 }
 
-/** Célula de CSV segura: aspas, ponto e vírgula e proteção contra injeção de fórmula no Excel. */
+/** Safe CSV cell: quotes, semicolons and protection against formula injection in Excel. */
 export function csvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return '';
   let text = String(value);
@@ -115,10 +115,10 @@ export function csvCell(value: string | number | null | undefined): string {
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/** CSV no padrão do Excel em pt-BR: BOM UTF-8, separador ";" e quebra CRLF. */
+/** CSV in the pt-BR Excel format: UTF-8 BOM, ";" separator and CRLF line breaks. */
 export function toCsv(header: string[], rows: Array<Array<string | number | null | undefined>>): string {
   return '﻿' + [header, ...rows].map((r) => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
 }
 
-/** Valor em reais com vírgula decimal (o Excel pt-BR entende como número). */
+/** Amount in reais with a decimal comma (pt-BR Excel reads it as a number). */
 export const brlNumber = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');

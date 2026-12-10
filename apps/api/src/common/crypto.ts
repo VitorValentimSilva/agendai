@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { env } from './env.js';
 
-/** Comparação em tempo constante (evita vazar o segredo pelo tempo de resposta). */
+/** Constant-time comparison (avoids leaking the secret through the response time). */
 export function safeEqual(a: string, b: string): boolean {
   const ba = Buffer.from(a);
   const bb = Buffer.from(b);
@@ -16,11 +16,11 @@ function key(): Buffer {
     return buf;
   }
   if (env.isProduction) throw new Error('Variável de ambiente obrigatória ausente: ENCRYPTION_KEY');
-  // Desenvolvimento/testes: deriva do JWT_SECRET para não exigir mais uma variável.
+  // * Development/tests: derived from JWT_SECRET so one more variable is not required.
   return createHash('sha256').update(`agendai:${env.jwtSecret}`).digest();
 }
 
-/** Cifra um segredo de terceiros (tokens do Mercado Pago/Google) para guardar no banco. */
+/** Encrypts a third-party secret (Mercado Pago/Google tokens) to store in the database. */
 export function encryptSecret(plain: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key(), iv);
@@ -36,7 +36,7 @@ export function decryptSecret(payload: string): string {
   return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
 }
 
-/** Token aleatório URL-safe (links secretos). */
+/** Random URL-safe token (secret links). */
 export function randomToken(bytes = 24): string {
   return randomBytes(bytes).toString('base64url');
 }

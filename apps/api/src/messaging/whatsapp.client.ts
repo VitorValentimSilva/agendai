@@ -6,9 +6,9 @@ export type WhatsAppProviderName = 'WHATSAPP_CLOUD' | 'SIMULATED';
 
 export interface TemplateMessage {
   name: string;
-  /** Parâmetros {{1}}, {{2}}... do corpo do template */
+  /** Template body parameters {{1}}, {{2}}... */
   bodyParams: string[];
-  /** Payloads dos botões de resposta rápida, na ordem do template */
+  /** Quick-reply button payloads, in template order */
   quickReplyPayloads?: string[];
 }
 
@@ -18,9 +18,9 @@ export interface SendResult {
 }
 
 /**
- * Cliente da WhatsApp Cloud API (Meta). Sem WHATSAPP_TOKEN/WHATSAPP_PHONE_NUMBER_ID,
- * funciona em modo SIMULADO: nada sai, mas tudo é registrado como se tivesse sido enviado
- * (útil para a demonstração e para testes).
+ * WhatsApp Cloud API (Meta) client. Without WHATSAPP_TOKEN/WHATSAPP_PHONE_NUMBER_ID
+ * it runs in SIMULATED mode: nothing is sent, but everything is recorded as if it had been
+ * (useful for the demo and for tests).
  */
 @Injectable()
 export class WhatsAppClient {

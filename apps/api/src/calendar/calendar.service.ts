@@ -35,7 +35,7 @@ export class CalendarService implements OnModuleInit {
     this.events.register({ onAppointmentEvent: (event, a) => this.syncGoogle(event, a) });
   }
 
-  /** OWNER mexe em qualquer profissional; PROFESSIONAL só no próprio. */
+  /** OWNER can change any professional; PROFESSIONAL only their own. */
   async assertCanManage(user: SessionUser, professionalId: string) {
     const pro = await this.prisma.professional.findFirst({ where: { id: professionalId, businessId: user.businessId } });
     if (!pro) throw new NotFoundException('Profissional não encontrado.');
@@ -45,7 +45,7 @@ export class CalendarService implements OnModuleInit {
     return pro;
   }
 
-  // ---------------- Feed iCal ----------------
+  // * ---------------- iCal feed ----------------
 
   feedUrl(token: string): string {
     return `${env.publicApiUrl}/calendar/${token}.ics`;
@@ -68,7 +68,7 @@ export class CalendarService implements OnModuleInit {
     return pro.calendarFeedToken ? this.feedUrl(pro.calendarFeedToken) : null;
   }
 
-  /** Agenda do profissional dos últimos 30 dias aos próximos 90 (sem cancelados). */
+  /** The professional's schedule from the last 30 days to the next 90 (no cancelled ones). */
   async feed(token: string, now = new Date()): Promise<string> {
     const pro = await this.prisma.professional.findUnique({ where: { calendarFeedToken: token }, include: { business: true } });
     if (!pro) throw new NotFoundException('Agenda não encontrada.');
@@ -96,7 +96,7 @@ export class CalendarService implements OnModuleInit {
     return buildIcsCalendar(`${pro.name} — ${b.name}`, events, b.timezone);
   }
 
-  // ---------------- Google Calendar ----------------
+  // * ---------------- Google Calendar ----------------
 
   async googleConnectUrl(user: SessionUser, professionalId: string): Promise<string> {
     if (!this.google.enabled) throw new ServiceUnavailableException('Integração com o Google não configurada (GOOGLE_CLIENT_ID/SECRET).');
@@ -108,7 +108,7 @@ export class CalendarService implements OnModuleInit {
     return this.google.authUrl(state);
   }
 
-  /** Retorno do OAuth: troca o code pelo refresh token e guarda cifrado. */
+  /** OAuth callback: exchanges the code for the refresh token and stores it encrypted. */
   async googleCallback(code: string, state: string): Promise<void> {
     let payload: GoogleState;
     try {
@@ -133,7 +133,7 @@ export class CalendarService implements OnModuleInit {
       try {
         await this.google.revoke(decryptSecret(pro.googleRefreshTokenEnc));
       } catch {
-        // segue limpando localmente
+        // * keep cleaning up locally
       }
     }
     await this.prisma.professional.update({
@@ -143,7 +143,7 @@ export class CalendarService implements OnModuleInit {
     this.busy.forget(pro.id);
   }
 
-  /** Mantém o evento no Google do profissional igual ao agendamento. */
+  /** Keeps the event in the professional's Google Calendar in sync with the appointment. */
   private async syncGoogle(event: AppointmentEvent, a: AppointmentWithRelations): Promise<void> {
     if (!this.google.enabled || event === 'slot-freed') return;
     const pro = await this.prisma.professional.findUnique({ where: { id: a.professionalId }, include: { business: true } });

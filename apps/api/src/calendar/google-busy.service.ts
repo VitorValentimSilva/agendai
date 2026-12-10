@@ -9,9 +9,9 @@ import { busyFromGoogleEvents } from './google-busy.js';
 const CACHE_MS = 2 * 60_000;
 
 /**
- * Horários ocupados na agenda pessoal do Google de cada profissional conectado.
- * Se registra no AvailabilityService: compromissos pessoais passam a bloquear horários no site.
- * Falha do Google nunca derruba a agenda: ignora e registra no log.
+ * Busy times in the personal Google calendar of each connected professional.
+ * Registers itself in AvailabilityService: personal events start blocking slots on the site.
+ * A Google failure never breaks the schedule: it is ignored and logged.
  */
 @Injectable()
 export class GoogleBusyService implements ExternalBusyProvider, OnModuleInit {
@@ -58,7 +58,7 @@ export class GoogleBusyService implements ExternalBusyProvider, OnModuleInit {
     return result;
   }
 
-  /** Limpa o cache quando o profissional conecta/desconecta ou um evento é criado pelo Agendaí. */
+  /** Clears the cache when the professional connects/disconnects or Agendaí creates an event. */
   forget(professionalId: string): void {
     for (const key of this.cache.keys()) if (key.startsWith(`${professionalId}:`)) this.cache.delete(key);
   }

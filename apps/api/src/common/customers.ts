@@ -9,10 +9,10 @@ export interface CustomerInput {
 }
 
 /**
- * Cria o cliente ou reaproveita o existente (mesmo WhatsApp no mesmo negócio).
- * Vindo do site (`trusted = false`) NÃO sobrescrevemos nome/e-mail de um cliente existente:
- * qualquer pessoa poderia digitar o WhatsApp de outra e trocar os dados dela. Só completamos
- * o e-mail se faltar. Vindo do painel (`trusted = true`), os dados informados atualizam o cadastro.
+ * Creates the customer or reuses the existing one (same WhatsApp in the same business).
+ * Coming from the site (`trusted = false`) we do NOT overwrite the name/e-mail of an existing customer:
+ * anyone could type someone else's WhatsApp and change their data. We only fill in
+ * the e-mail if it is missing. Coming from the dashboard (`trusted = true`), the given data updates the record.
  */
 export async function findOrCreateCustomer(
   prisma: Pick<PrismaClient, 'customer'>,
@@ -32,7 +32,7 @@ export async function findOrCreateCustomer(
     }
     return await prisma.customer.create({ data: { businessId, whatsapp, name: input.name, ...(email ? { email } : {}) } });
   } catch (error) {
-    // Dois pedidos simultâneos do mesmo cliente: o segundo encontra o registro criado pelo primeiro.
+    // ? Two simultaneous requests from the same customer: the second finds the record created by the first.
     if (isUniqueViolation(error)) return prisma.customer.findUniqueOrThrow({ where });
     throw error;
   }

@@ -18,7 +18,7 @@ export class PaymentsModule implements OnModuleInit {
     private readonly payments: PaymentsService,
   ) {}
 
-  /** Agendamento cancelado (por qualquer caminho) → cobrança pendente é cancelada. */
+  /** Appointment cancelled (by any path) → the pending charge is cancelled. */
   onModuleInit(): void {
     this.events.register({
       onAppointmentEvent: async (event, appointment) => {

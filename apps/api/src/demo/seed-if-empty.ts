@@ -1,4 +1,4 @@
-/** Usado no build da Vercel: só popula o banco se ele estiver vazio. */
+/** Used in the Vercel build: seeds the database only if it is empty. */
 import { PrismaClient } from '@prisma/client';
 import { resetDemo } from './demo-data.js';
 

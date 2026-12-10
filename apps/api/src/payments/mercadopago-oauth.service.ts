@@ -16,9 +16,9 @@ interface MercadoPagoState {
 }
 
 /**
- * "Conectar Mercado Pago": o dono do negócio autoriza a aplicação da plataforma (OAuth, Authorization code).
- * O Pix passa a ser criado em nome da conta dele (o dinheiro cai lá) e as notificações chegam pela aplicação
- * da plataforma — um webhook e uma assinatura só para todos os negócios.
+ * "Conectar Mercado Pago": the business owner authorizes the platform application (OAuth, authorization code).
+ * Pix charges are then created on their account (the money lands there) and notifications arrive through the
+ * platform application — a single webhook and signature for every business.
  */
 @Injectable()
 export class MercadoPagoOAuthService {
@@ -40,7 +40,7 @@ export class MercadoPagoOAuthService {
     return this.mp.oauthUrl(state);
   }
 
-  /** Retorno do Mercado Pago: troca o code pelos tokens e guarda cifrados no negócio. */
+  /** Mercado Pago callback: exchanges the code for the tokens and stores them encrypted on the business. */
   async callback(code: string, state: string): Promise<void> {
     let payload: MercadoPagoState;
     try {
@@ -49,7 +49,7 @@ export class MercadoPagoOAuthService {
       throw new ForbiddenException('Link de conexão expirado. Tente de novo pelo painel.');
     }
     if (payload.purpose !== 'mp-connect') throw new ForbiddenException();
-    // Só o dono atual do negócio pode concluir a conexão
+    // ! Only the current owner of the business can complete the connection
     const owner = await this.prisma.user.findFirst({ where: { id: payload.uid, businessId: payload.bid, role: 'OWNER' } });
     if (!owner) throw new NotFoundException('Negócio não encontrado.');
     const tokens = await this.mp.exchangeCode(code);
@@ -65,7 +65,7 @@ export class MercadoPagoOAuthService {
     });
   }
 
-  /** Desconecta a conta. Sem conta (e fora da demo), a cobrança Pix é desligada. */
+  /** Disconnects the account. With no account (and outside the demo), Pix charging is turned off. */
   async disconnect(user: SessionUser) {
     const business = await this.prisma.business.findUniqueOrThrow({ where: { id: user.businessId } });
     return this.prisma.business.update({

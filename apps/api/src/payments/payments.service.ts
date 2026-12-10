@@ -26,9 +26,9 @@ export class PaymentsService {
   ) {}
 
   /**
-   * Access token para falar com o Mercado Pago em nome do negócio: o da conta conectada (OAuth, renovado
-   * automaticamente perto de vencer), o colado no painel (manual) ou o da plataforma (MP_ACCESS_TOKEN).
-   * Sem nenhum → null (modo simulado).
+   * Access token to talk to Mercado Pago on behalf of the business: the connected account's (OAuth, renewed
+   * automatically when close to expiring), the one pasted in the dashboard (manual) or the platform's (MP_ACCESS_TOKEN).
+   * None → null (simulated mode).
    */
   async tokenFor(business: Business, now = new Date()): Promise<string | null> {
     if (business.mercadoPagoTokenEnc) {
@@ -42,14 +42,14 @@ export class PaymentsService {
     return env.mpAccessToken || null;
   }
 
-  /** Renova o token OAuth se faltar menos de 7 dias (o MP dá 180). Devolve o novo token, ou null se não renovou. */
+  /** Renews the OAuth token if less than 7 days are left (MP gives 180). Returns the new token, or null if not renewed. */
   private async refreshIfNeeded(business: Business, now: Date): Promise<string | null> {
     if (business.mercadoPagoConnectedVia !== 'OAUTH' || !business.mercadoPagoRefreshTokenEnc || !env.mpOAuthEnabled) return null;
     const expiresAt = business.mercadoPagoTokenExpiresAt?.getTime() ?? 0;
     if (expiresAt - now.getTime() > 7 * 24 * 3600 * 1000) return null;
     try {
       const tokens = await this.mp.refreshToken(decryptSecret(business.mercadoPagoRefreshTokenEnc));
-      // Condicional: se duas requisições renovarem juntas, só a primeira grava (o refresh_token antigo deixa de valer)
+      // ! Conditional: if two requests renew together, only the first one saves (the old refresh_token stops working)
       const saved = await this.prisma.business.updateMany({
         where: { id: business.id, mercadoPagoRefreshTokenEnc: business.mercadoPagoRefreshTokenEnc },
         data: {
@@ -67,31 +67,31 @@ export class PaymentsService {
     }
   }
 
-  /** Há credencial (do negócio ou da plataforma)? Não decifra nem renova. */
+  /** Is there a credential (the business's or the platform's)? Does not decrypt or renew. */
   providerFor(business: Pick<Business, 'mercadoPagoTokenEnc'>): PixProvider {
     return business.mercadoPagoTokenEnc || env.mpAccessToken ? 'MERCADO_PAGO' : 'SIMULATED';
   }
 
   /**
-   * Pix simulado só vale na demonstração: em produção, um negócio real sem token do Mercado Pago
-   * deixaria o cliente "simular" o próprio pagamento e confirmar sem pagar.
+   * Simulated Pix only works in the demo: in production, a real business without a Mercado Pago token
+   * would let the customer "simulate" their own payment and confirm without paying.
    */
   canSimulate(business: Pick<Business, 'slug'>): boolean {
     return env.allowSimulations || business.slug === DEMO_SLUG;
   }
 
-  /** O negócio cobra Pix nos agendamentos online? (exige provedor real fora da demo) */
+  /** Does the business charge Pix on online bookings? (requires a real provider outside the demo) */
   chargesPix(business: Business): boolean {
     if (business.paymentMode === 'NONE') return false;
     return this.providerFor(business) === 'MERCADO_PAGO' || this.canSimulate(business);
   }
 
-  /** Quanto este agendamento online precisa pagar agora (0 = nada). */
+  /** How much this online booking has to pay now (0 = nothing). */
   amountFor(business: Business, priceCents: number): number {
     return amountToCharge(priceCents, business.paymentMode, business.depositPercent);
   }
 
-  /** Gera a cobrança Pix de um agendamento recém-criado como PENDING_PAYMENT. */
+  /** Creates the Pix charge for an appointment just created as PENDING_PAYMENT. */
   async createForAppointment(a: AppointmentWithRelations, business: Business, amountCents: number): Promise<Payment> {
     const expiresAt = new Date(Date.now() + business.paymentExpiryMinutes * 60_000);
     const token = await this.tokenFor(business);
@@ -120,7 +120,7 @@ export class PaymentsService {
         },
       });
     } catch (error) {
-      // Sem cobrança não dá para segurar o horário: libera e avisa.
+      // ? Without a charge the slot cannot be held: free it and report it.
       await this.appointments.cancel(a.id, new Date(), ['PENDING_PAYMENT']);
       this.logger.error('Falha ao gerar o Pix', error as Error);
       throw new BadGatewayException('Não foi possível gerar o Pix agora. Tente novamente em instantes.');
@@ -128,8 +128,8 @@ export class PaymentsService {
   }
 
   /**
-   * Cancela agendamentos cujo Pix expirou (libera o horário e avisa a fila de espera).
-   * Cada passo é condicional: se o pagamento for confirmado no meio do caminho, ele vence.
+   * Cancels appointments whose Pix expired (frees the slot and notifies the waitlist).
+   * Every step is conditional: if the payment is confirmed midway, it wins.
    */
   async expireStale(now = new Date()): Promise<number> {
     const stale = await this.prisma.payment.findMany({
@@ -140,7 +140,7 @@ export class PaymentsService {
     let expired = 0;
     for (const p of stale) {
       const claimed = await this.prisma.payment.updateMany({ where: { id: p.id, status: 'PENDING' }, data: { status: 'EXPIRED' } });
-      if (!claimed.count) continue; // outro processo (webhook/expiração paralela) chegou antes
+      if (!claimed.count) continue; // ? another process (webhook/parallel expiration) got there first
       await this.cancelAtProvider(p.id);
       await this.appointments.cancel(p.appointmentId, now, ['PENDING_PAYMENT']);
       expired++;
@@ -148,14 +148,14 @@ export class PaymentsService {
     return expired;
   }
 
-  /** Pagamento confirmado: marca como pago e confirma o agendamento (idempotente e sem corrida). */
+  /** Payment confirmed: marks it as paid and confirms the appointment (idempotent and race-free). */
   async markPaid(payment: Payment, now = new Date()): Promise<void> {
-    // Marca como pago lembrando o status anterior (EXPIRED decide se dá para reativar). Se a expiração
-    // mudar o status entre a leitura e a escrita, tenta de novo — o pagamento nunca pode se perder.
+    // ! Marks it as paid, remembering the previous status (EXPIRED decides whether it can be reactivated). If expiration
+    // ! changes the status between the read and the write, try again — a payment can never be lost.
     let current: { status: Payment['status'] } | null = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       current = await this.prisma.payment.findUnique({ where: { id: payment.id }, select: { status: true } });
-      if (!current || current.status === 'PAID' || current.status === 'REFUNDED') return; // notificação repetida
+      if (!current || current.status === 'PAID' || current.status === 'REFUNDED') return; // * repeated notification
       const claimed = await this.prisma.payment.updateMany({
         where: { id: payment.id, status: current.status },
         data: { status: 'PAID', paidAt: now },
@@ -171,8 +171,8 @@ export class PaymentsService {
     if (confirmed) return;
     const appointment = await this.prisma.appointment.findUniqueOrThrow({ where: { id: payment.appointmentId } });
     if (appointment.status !== 'CANCELED') return;
-    // Pagou depois do agendamento ser cancelado. Se foi a expiração do Pix e o horário continua livre,
-    // reativa; se o cliente desistiu, o horário passou ou alguém ocupou, devolve o dinheiro.
+    // * Paid after the appointment was cancelled. If it was the Pix expiration and the slot is still free,
+    // * reactivate it; if the customer gave up, the time has passed or someone took the slot, refund the money.
     const canReactivate = current.status === 'EXPIRED' && appointment.startsAt > now;
     if (canReactivate && (await this.appointments.reactivate(appointment.id, 'PIX'))) {
       await this.notifyLatePayment(payment.appointmentId, 'reactivated');
@@ -182,8 +182,8 @@ export class PaymentsService {
   }
 
   /**
-   * Estorna um Pix pago (total). Simulado: só marca como estornado.
-   * Se o Mercado Pago recusar, mantém PAID e o caso aparece no painel como "Pix a estornar".
+   * Refunds a paid Pix (in full). Simulated: only marks it as refunded.
+   * If Mercado Pago refuses, it stays PAID and the case shows up in the dashboard as "Pix a estornar".
    */
   async refund(paymentId: string): Promise<boolean> {
     const payment = await this.prisma.payment.findUniqueOrThrow({
@@ -206,7 +206,7 @@ export class PaymentsService {
     return done.count > 0;
   }
 
-  /** Avisa o cliente pelo WhatsApp do que aconteceu com o Pix pago fora do prazo. */
+  /** Tells the customer on WhatsApp what happened to the Pix paid after the deadline. */
   private async notifyLatePayment(appointmentId: string, outcome: 'reactivated' | 'refunded'): Promise<void> {
     try {
       const a = await this.prisma.appointment.findUniqueOrThrow({ where: { id: appointmentId }, include: { ...appointmentInclude, business: true } });
@@ -222,8 +222,8 @@ export class PaymentsService {
   }
 
   /**
-   * Notificação do Mercado Pago (Orders API, type=order): nunca confiamos no corpo — consultamos
-   * a order na API com o token do negócio dono da cobrança.
+   * Mercado Pago notification (Orders API, type=order): we never trust the body — we fetch
+   * the order from the API with the token of the business that owns the charge.
    */
   async handleNotification(orderId: string): Promise<'paid' | 'canceled' | 'ignored'> {
     const payment = await this.prisma.payment.findUnique({
@@ -239,7 +239,7 @@ export class PaymentsService {
       await this.markPaid(payment);
       return 'paid';
     }
-    // canceled (cancelada/expirada) ou failed (recusada/expirada)
+    // * canceled (cancelled/expired) or failed (declined/expired)
     if ((status === 'canceled' || status === 'failed') && payment.status === 'PENDING') {
       const claimed = await this.prisma.payment.updateMany({ where: { id: payment.id, status: 'PENDING' }, data: { status: 'CANCELED' } });
       if (claimed.count) await this.appointments.cancel(payment.appointmentId, new Date(), ['PENDING_PAYMENT']);
@@ -248,7 +248,7 @@ export class PaymentsService {
     return 'ignored';
   }
 
-  /** Demonstração: "pagar" um Pix simulado pelo link do cliente. */
+  /** Demo: "pay" a simulated Pix from the customer's link. */
   async simulatePayment(manageToken: string): Promise<void> {
     const payment = await this.prisma.payment.findFirst({ where: { appointment: { manageToken } }, include: { appointment: { include: { business: true } } } });
     if (!payment) throw new NotFoundException('Este agendamento não tem Pix pendente.');
@@ -257,7 +257,7 @@ export class PaymentsService {
     await this.markPaid(payment);
   }
 
-  /** Cancela a cobrança pendente quando o agendamento é cancelado (e a order no Mercado Pago). */
+  /** Cancels the pending charge when the appointment is cancelled (and the order on Mercado Pago). */
   async cancelPendingFor(appointmentId: string): Promise<void> {
     const pending = await this.prisma.payment.findMany({ where: { appointmentId, status: 'PENDING' }, select: { id: true } });
     for (const p of pending) {
@@ -267,9 +267,9 @@ export class PaymentsService {
   }
 
   /**
-   * Cancela a order no Mercado Pago para o QR Code parar de aceitar pagamento (o Pix do MP dura no
-   * mínimo 30 min, às vezes mais que a reserva). Melhor esforço: se falhar, um pagamento tardio
-   * ainda é tratado por markPaid (reativa ou estorna).
+   * Cancels the order on Mercado Pago so the QR code stops accepting payment (MP's Pix lasts at
+   * least 30 min, sometimes longer than the hold). Best effort: if it fails, a late payment
+   * is still handled by markPaid (reactivates or refunds).
    */
   private async cancelAtProvider(paymentId: string): Promise<void> {
     const payment = await this.prisma.payment.findUnique({ where: { id: paymentId }, include: { appointment: { include: { business: true } } } });

@@ -35,7 +35,7 @@ describe('MercadoPagoClient (Orders API)', () => {
       total_amount: '16.50',
       external_reference: 'appt-1',
       payer: { email: 'a@b.example', first_name: 'Ana' },
-      // O Mercado Pago exige no mínimo 30 minutos de validade para Pix
+      // * Mercado Pago requires at least 30 minutes of validity for Pix
       transactions: { payments: [{ amount: '16.50', payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: 'PT30M' }] },
     });
   });
@@ -55,7 +55,7 @@ describe('MercadoPagoClient (Orders API)', () => {
     await client.refund('t', 'ORD01ABC', 'refund-1');
     expect(fetchMock.mock.calls[1]![0]).toBe('https://api.mercadopago.com/v1/orders/ORD01ABC/refund');
     expect(fetchMock.mock.calls[1]![1]).toMatchObject({ method: 'POST', headers: { 'X-Idempotency-Key': 'refund-1' } });
-    expect(fetchMock.mock.calls[1]![1].body).toBeUndefined(); // reembolso total: body vazio
+    expect(fetchMock.mock.calls[1]![1].body).toBeUndefined(); // * full refund: empty body
 
     await client.cancel('t', 'ORD01ABC', 'cancel-1');
     expect(fetchMock.mock.calls[2]![0]).toBe('https://api.mercadopago.com/v1/orders/ORD01ABC/cancel');

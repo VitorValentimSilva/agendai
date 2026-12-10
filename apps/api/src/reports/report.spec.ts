@@ -25,7 +25,7 @@ describe('buildReport', () => {
     expect(ana).toMatchObject({ appointments: 3, completed: 2, noShows: 1, canceled: 1, revenueCents: 9000, commissionCents: 3600, averageTicketCents: 4500 });
     const bruno = report.professionals.find((p) => p.professionalId === 'b')!;
     expect(bruno).toMatchObject({ completed: 1, revenueCents: 3333, commissionCents: 1667 });
-    expect(report.professionals[0]!.professionalId).toBe('a'); // ordenado por receita
+    expect(report.professionals[0]!.professionalId).toBe('a'); // * sorted by revenue
   });
 
   it('totaliza e calcula receita líquida', () => {

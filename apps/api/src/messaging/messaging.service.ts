@@ -33,7 +33,7 @@ export class MessagingService {
     return this.whatsapp.provider;
   }
 
-  /** Envia uma mensagem e registra no histórico (inclusive falhas). */
+  /** Sends a message and records it in the history (failures included). */
   async send(args: {
     businessId: string;
     appointmentId?: string;
@@ -71,10 +71,10 @@ export class MessagingService {
     return !error;
   }
 
-  /** Lembrete de um agendamento (marca reminderSentAt se enviar). */
-  /** true = enviado, false = falhou, null = pulado (outro envio em andamento ou agendamento mudou). */
+  /** Reminder for an appointment (sets reminderSentAt if it is sent). */
+  /** true = sent, false = failed, null = skipped (another send in progress or the appointment changed). */
   async sendReminder(a: AppointmentWithRelations, business: Business): Promise<boolean | null> {
-    // Reserva o envio antes de mandar: o cron e o botão "enviar agora" podem rodar ao mesmo tempo.
+    // ! Claim the send before sending: the cron and the "send now" button can run at the same time.
     const sentAt = new Date();
     const claimed = await this.prisma.appointment.updateMany({
       where: { id: a.id, reminderSentAt: a.reminderSentAt ?? null, startsAt: a.startsAt, status: { in: ['SCHEDULED', 'CONFIRMED'] } },
@@ -107,14 +107,14 @@ export class MessagingService {
           }
         : undefined,
     });
-    // Falhou: libera para a próxima tentativa (só se ninguém mexeu depois de nós)
+    // * Failed: release it for the next attempt (only if nobody changed it after us)
     if (!ok) await this.prisma.appointment.updateMany({ where: { id: a.id, reminderSentAt: sentAt }, data: { reminderSentAt: a.reminderSentAt ?? null } });
     return ok;
   }
 
   /**
-   * Envia os lembretes devidos: agendamentos ativos que começam dentro da janela
-   * `reminderHoursBefore` do negócio e ainda não foram lembrados.
+   * Sends the due reminders: active appointments that start within the business's
+   * `reminderHoursBefore` window and have not been reminded yet.
    */
   async sendDueReminders(now = new Date(), businessId?: string): Promise<ReminderRunResult> {
     const businesses = await this.prisma.business.findMany({
@@ -144,8 +144,8 @@ export class MessagingService {
   }
 
   /**
-   * Resposta do cliente (webhook ou simulação). Confirma ou cancela o agendamento
-   * lembrado mais recentemente para aquele número e responde com o resultado.
+   * Customer reply (webhook or simulation). Confirms or cancels the most recently
+   * reminded appointment for that number and replies with the result.
    */
   async handleInbound(input: { from: string; text?: string; buttonPayload?: string; providerMessageId?: string }, now = new Date()) {
     const phones = phoneVariants(input.from);
@@ -193,7 +193,7 @@ export class MessagingService {
     return { handled: true as const, action, appointmentId: target.id };
   }
 
-  /** Simulação da resposta do cliente (só no modo simulado — para demonstrar o fluxo). */
+  /** Simulates the customer's reply (simulated mode only — to demo the flow). */
   async simulateReply(businessId: string, appointmentId: string, reply: string) {
     if (!this.whatsapp.isSimulated) {
       throw new BadRequestException('Simulação disponível apenas no modo simulado (sem WHATSAPP_TOKEN).');

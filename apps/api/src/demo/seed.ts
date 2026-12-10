@@ -1,4 +1,4 @@
-/** `npm run db:seed` — recria os dados de demonstração (apaga os existentes do negócio demo). */
+/** `npm run db:seed` — recreates the demo data (deletes the demo business's existing data). */
 import { PrismaClient } from '@prisma/client';
 import { resetDemo } from './demo-data.js';
 

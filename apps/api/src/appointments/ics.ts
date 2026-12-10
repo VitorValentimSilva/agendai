@@ -1,4 +1,4 @@
-/** Gera um arquivo iCalendar (RFC 5545) para um agendamento. */
+/** Builds an iCalendar file (RFC 5545) for an appointment. */
 export interface IcsEvent {
   uid: string;
   start: Date;
@@ -7,7 +7,7 @@ export interface IcsEvent {
   description: string;
   location: string;
   url?: string;
-  /** CONFIRMED ou TENTATIVE */
+  /** CONFIRMED or TENTATIVE */
   status?: 'CONFIRMED' | 'TENTATIVE';
   now?: Date;
 }
@@ -20,7 +20,7 @@ function escape(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
-/** Quebra linhas longas (máx. 75 octetos) conforme a RFC. */
+/** Folds long lines (max. 75 octets) as the RFC requires. */
 function fold(line: string): string {
   const out: string[] = [];
   let current = '';
@@ -53,7 +53,7 @@ function eventLines(e: IcsEvent, withAlarm: boolean): string[] {
   ];
 }
 
-/** Um agendamento (arquivo .ics para o cliente baixar). */
+/** A single appointment (.ics file for the customer to download). */
 export function buildIcs(e: IcsEvent): string {
   const lines = [
     'BEGIN:VCALENDAR',
@@ -67,7 +67,7 @@ export function buildIcs(e: IcsEvent): string {
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-/** Agenda inteira (feed assinável no Google Agenda/Apple/Outlook). */
+/** Whole schedule (feed to subscribe in Google Calendar/Apple/Outlook). */
 export function buildIcsCalendar(name: string, events: IcsEvent[], timezone: string): string {
   const lines = [
     'BEGIN:VCALENDAR',

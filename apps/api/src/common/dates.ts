@@ -12,7 +12,7 @@ export function parseDateParam(value: string, name = 'date'): LocalDate {
   }
 }
 
-/** "terça-feira, 3 de novembro às 09:00" no fuso do negócio. */
+/** "terça-feira, 3 de novembro às 09:00" in the business time zone. */
 export function formatLongDateTime(instant: Date, timezone: string): string {
   return format(new TZDate(instant.getTime(), timezone), "EEEE, d 'de' MMMM 'às' HH:mm", { locale: ptBR });
 }

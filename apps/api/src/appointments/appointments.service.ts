@@ -28,14 +28,14 @@ export const SLOT_TAKEN_MESSAGE = 'Ops! Esse horário acabou de ser reservado po
 export interface BookingRequest {
   business: Business;
   serviceId: string;
-  professionalId: string; // id ou "any"
+  professionalId: string; // * id or "any"
   startsAt: string;
   customer: CustomerInputDto;
   notes?: string;
   source: AppointmentSource;
-  /** Painel: ignora antecedência mínima e limite de dias. */
+  /** Dashboard: ignores the minimum notice and the days-ahead limit. */
   relaxed?: boolean;
-  /** Cria como PENDING_PAYMENT (segura o horário até o Pix ser pago) se o serviço tiver preço. */
+  /** Creates as PENDING_PAYMENT (holds the slot until the Pix is paid) if the service has a price. */
   holdForPayment?: boolean;
   now?: Date;
 }
@@ -87,7 +87,7 @@ export class AppointmentsService {
         await this.events.emit('created', created);
         return created;
       } catch (error) {
-        if (isBookingConflict(error)) continue; // alguém reservou primeiro: tenta o próximo profissional livre
+        if (isBookingConflict(error)) continue; // ? someone booked first: try the next free professional
         throw error;
       }
     }
@@ -102,7 +102,7 @@ export class AppointmentsService {
 
   async cancelByToken(token: string, now = new Date()): Promise<AppointmentWithRelations> {
     const appointment = await this.findByToken(token);
-    // Pix ainda não pago: o cliente pode desistir a qualquer momento (libera o horário).
+    // * Pix not paid yet: the customer can give up at any time (frees the slot).
     if (appointment.status === 'PENDING_PAYMENT') return this.cancel(appointment.id, now, ['PENDING_PAYMENT']);
     const business = await this.prisma.business.findUniqueOrThrow({ where: { id: appointment.businessId } });
     const check = checkCustomerChange(appointment, business.cancellationPolicyHours, now);
@@ -111,9 +111,9 @@ export class AppointmentsService {
   }
 
   /**
-   * Cancela e avisa os ouvintes (fila de espera, Google Calendar, Pix).
-   * A troca é condicional (`from`): se outro fluxo mudou o status antes (ex.: Pix pago enquanto expirava),
-   * nada acontece e nenhum evento é emitido — evita cancelar um agendamento pago e avisos duplicados.
+   * Cancels and notifies the listeners (waitlist, Google Calendar, Pix).
+   * The update is conditional (`from`): if another flow changed the status first (e.g. Pix paid while expiring),
+   * nothing happens and no event is emitted — avoids cancelling a paid appointment and duplicate notices.
    */
   async cancel(
     id: string,
@@ -128,13 +128,13 @@ export class AppointmentsService {
       const canceled = await this.prisma.appointment.findUniqueOrThrow({ where: { id }, include: appointmentInclude });
       await this.events.emit('canceled', canceled);
     }
-    // Os ouvintes podem ter alterado dados relacionados (ex.: cobrança Pix cancelada)
+    // ? Listeners may have changed related data (e.g. a cancelled Pix charge)
     return this.prisma.appointment.findUniqueOrThrow({ where: { id }, include: appointmentInclude });
   }
 
   /**
-   * Confirma (pela resposta no WhatsApp ou pelo pagamento Pix) só se o status ainda estiver em `from`.
-   * Retorna null quando outro fluxo chegou antes (ex.: cancelado no mesmo instante).
+   * Confirms (from the WhatsApp reply or the Pix payment) only if the status is still `from`.
+   * Returns null when another flow got there first (e.g. cancelled at the same moment).
    */
   async confirm(
     id: string,
@@ -152,8 +152,8 @@ export class AppointmentsService {
   }
 
   /**
-   * Reativa um agendamento cancelado (ex.: Pix pago logo depois de expirar) se o horário continuar livre.
-   * A exclusion constraint barra a volta se alguém ocupou o horário nesse meio-tempo → retorna null.
+   * Reactivates a cancelled appointment (e.g. Pix paid right after expiring) if the slot is still free.
+   * The exclusion constraint blocks it if someone took the slot in the meantime → returns null.
    */
   async reactivate(id: string, via: 'PIX' | 'PAINEL'): Promise<AppointmentWithRelations | null> {
     try {
@@ -194,14 +194,14 @@ export class AppointmentsService {
     const duration = appointment.endsAt.getTime() - appointment.startsAt.getTime();
     try {
       const updated = await this.prisma.appointment.update({
-        // Novo horário: o lembrete precisa ser reenviado. O status é mantido (um agendamento confirmado ou
-        // com sinal pago continua assim); a troca é condicional para não reviver um cancelado no meio do caminho.
+        // * New time: the reminder must be sent again. The status is kept (a confirmed appointment or one
+        // * with a paid deposit stays that way); the update is conditional so a cancelled one is not revived midway.
         where: { id: appointment.id, status: appointment.status, startsAt: appointment.startsAt },
         data: { startsAt, endsAt: new Date(startsAt.getTime() + duration), reminderSentAt: null },
         include: appointmentInclude,
       });
       await this.events.emit('rescheduled', updated);
-      // O horário antigo ficou livre (a fila de espera pode avisar alguém)
+      // * The old slot is free now (the waitlist may notify someone)
       await this.events.emit('slot-freed', appointment);
       return updated;
     } catch (error) {
@@ -232,7 +232,7 @@ export class AppointmentsService {
     return { filename: `agendamento-${a.code}.ics`, content };
   }
 
-  // ---------- Painel ----------
+  // * ---------- Dashboard ----------
 
   async findForUser(id: string, user: SessionUser): Promise<AppointmentWithRelations> {
     const appointment = await this.prisma.appointment.findFirst({
@@ -251,7 +251,7 @@ export class AppointmentsService {
     const check = checkStatusTransition(appointment, status, now);
     if (!check.ok) throw new UnprocessableEntityException(check.reason);
     if (status === 'CANCELED') return this.cancel(id, now, [appointment.status]);
-    // Condicional ao status lido: se o cliente cancelou/pagou no mesmo instante, não sobrescreve.
+    // ! Conditional on the status read: if the customer cancelled/paid at the same moment, do not overwrite it.
     const updated = await this.prisma.appointment
       .update({
         where: { id, status: appointment.status },
@@ -267,7 +267,7 @@ export class AppointmentsService {
     return updated;
   }
 
-  // ---------- Internos ----------
+  // * ---------- Internals ----------
 
   private async orderByLeastBusy(ids: string[], business: Business, startsAt: Date): Promise<string[]> {
     const day = localDayRange(toLocalDate(startsAt, business.timezone), business.timezone);

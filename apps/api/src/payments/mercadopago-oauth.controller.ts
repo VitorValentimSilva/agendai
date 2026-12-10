@@ -13,7 +13,7 @@ class ConnectUrlDto {
   @ApiProperty() url: string;
 }
 
-/** Retorno do OAuth do Mercado Pago → volta para as configurações do painel. */
+/** Mercado Pago OAuth callback → back to the dashboard settings. */
 @UseGuards(RateLimitGuard)
 @Controller('integrations/mercadopago')
 export class MercadoPagoOAuthCallbackController {

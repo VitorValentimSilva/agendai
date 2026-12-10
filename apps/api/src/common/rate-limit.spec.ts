@@ -58,7 +58,7 @@ describe('RateLimitGuard', () => {
     await guard.canActivate(c.ctx);
     await guard.canActivate(c.ctx);
     await expect(guard.canActivate(c.ctx)).rejects.toThrow(HttpException);
-    // Outra rota usa o limite padrão (env), independente
+    // * Another route uses the default (env) limit, independently
     await expect(guard.canActivate(contextFor(list, '3.3.3.3').ctx)).resolves.toBe(true);
     vi.advanceTimersByTime(60_001);
     await expect(guard.canActivate(c.ctx)).resolves.toBe(true);

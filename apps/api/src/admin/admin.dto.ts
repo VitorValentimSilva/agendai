@@ -26,7 +26,7 @@ const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? val
 const emptyToNull = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? (value.trim() === '' ? null : value.trim()) : value;
 
-// ---------- Agenda ----------
+// * ---------- Schedule ----------
 
 export class AgendaQueryDto {
   @ApiProperty({ example: '2026-11-03' }) @Matches(DATE) from: string;
@@ -56,7 +56,7 @@ export class ManualAppointmentDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) notes?: string;
 }
 
-// ---------- Dashboard ----------
+// * ---------- Dashboard ----------
 
 export class DashboardSeriesPointDto {
   @ApiProperty() date: string;
@@ -96,7 +96,7 @@ export class DashboardDto {
   pixToRefund: PixToRefundDto[];
 }
 
-// ---------- Serviços ----------
+// * ---------- Services ----------
 
 export class ServiceInputDto {
   @ApiProperty() @Transform(trim) @IsString() @Length(2, 60) name: string;
@@ -124,7 +124,7 @@ export class AdminServiceDto {
   @ApiProperty({ type: [String] }) professionalIds: string[];
 }
 
-// ---------- Profissionais ----------
+// * ---------- Professionals ----------
 
 export class WorkingHoursItemDto {
   @ApiProperty({ description: '0 = domingo' }) @IsInt() @Min(0) @Max(6) weekday: number;
@@ -170,7 +170,7 @@ export class AdminProfessionalDto {
   @ApiProperty({ type: String, nullable: true, description: 'Conta Google conectada' }) googleEmail: string | null;
 }
 
-// ---------- Bloqueios ----------
+// * ---------- Time off ----------
 
 export class TimeOffQueryDto {
   @ApiPropertyOptional({ example: '2026-11-01' }) @IsOptional() @Matches(DATE) from?: string;
@@ -189,7 +189,7 @@ export class TimeOffInputDto {
   @ApiPropertyOptional({ type: String, nullable: true }) @Transform(emptyToNull) @IsOptional() @IsString() @MaxLength(120) reason?: string | null;
 }
 
-// ---------- Clientes ----------
+// * ---------- Customers ----------
 
 export class CustomersQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) search?: string;
@@ -227,7 +227,7 @@ export class UpdateCustomerDto {
   @ApiPropertyOptional({ type: String, nullable: true }) @Transform(emptyToNull) @IsOptional() @IsString() @MaxLength(1000) notes?: string | null;
 }
 
-// ---------- Configurações ----------
+// * ---------- Settings ----------
 
 export class MercadoPagoConnectionDto {
   @ApiProperty() connected: boolean;

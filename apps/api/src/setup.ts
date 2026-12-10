@@ -7,7 +7,7 @@ import { originGuard, securityHeaders } from './common/security.js';
 
 const SWAGGER_UI_VERSION = '5.29.0';
 
-/** HTML do Swagger UI carregando CSS/JS por CDN — funciona em funções serverless (Vercel). */
+/** Swagger UI HTML loading CSS/JS from a CDN — works in serverless functions (Vercel). */
 function swaggerHtml(): string {
   const cdn = `https://cdn.jsdelivr.net/npm/swagger-ui-dist@${SWAGGER_UI_VERSION}`;
   return `<!doctype html>
@@ -53,7 +53,7 @@ export function buildOpenApi(app: INestApplication): OpenAPIObject {
   });
 }
 
-/** Configuração compartilhada entre o servidor e os testes e2e. */
+/** Setup shared by the server and the e2e tests. */
 export function configureApp(app: INestApplication): INestApplication {
   const http = app.getHttpAdapter().getInstance() as {
     set: (k: string, v: unknown) => void;

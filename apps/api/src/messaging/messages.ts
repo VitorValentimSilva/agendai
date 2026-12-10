@@ -1,4 +1,4 @@
-/** Textos e interpretação de respostas do WhatsApp — funções puras (testadas). */
+/** WhatsApp texts and reply parsing — pure functions (tested). */
 
 export interface ReminderInfo {
   customerName: string;
@@ -42,8 +42,8 @@ const CONFIRM_WORDS = ['1', 'sim', 's', 'confirmo', 'confirmar', 'confirmado', '
 const CANCEL_WORDS = ['2', 'nao', 'n', 'cancelar', 'cancela', 'cancelo', 'desmarcar'];
 
 /**
- * Entende a resposta do cliente: botão do template ("CONFIRMAR:<id>"/"CANCELAR:<id>")
- * ou texto livre ("1", "sim", "2", "cancelar"...).
+ * Understands the customer's reply: template button ("CONFIRMAR:<id>"/"CANCELAR:<id>")
+ * or free text ("1", "sim", "2", "cancelar"...).
  */
 export function parseReply(input: { text?: string; buttonPayload?: string }): ReplyIntent {
   const payload = input.buttonPayload?.trim();
@@ -66,7 +66,7 @@ export function parseReply(input: { text?: string; buttonPayload?: string }): Re
 }
 
 /**
- * Variações do número brasileiro: o WhatsApp às vezes entrega o wa_id sem o nono dígito
+ * Variations of a Brazilian number: WhatsApp sometimes delivers the wa_id without the ninth digit
  * (5519999990000 ↔ 551999990000).
  */
 export function phoneVariants(digits: string): string[] {

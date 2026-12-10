@@ -1,8 +1,8 @@
 /**
- * Motor de disponibilidade — funções PURAS (sem banco, sem relógio global).
+ * Availability engine — PURE functions (no database, no global clock).
  *
- * Toda entrada de data/hora absoluta está em UTC (objetos Date). As regras
- * (expediente, "hoje", limite de dias) são avaliadas no fuso do negócio.
+ * Every absolute date/time input is in UTC (Date objects). The rules
+ * (working hours, "today", days-ahead limit) are evaluated in the business time zone.
  */
 import { TZDate } from '@date-fns/tz';
 
@@ -12,9 +12,9 @@ export interface TimeRange {
 }
 
 export interface WorkingInterval {
-  /** 0 = domingo ... 6 = sábado */
+  /** 0 = Sunday ... 6 = Saturday */
   weekday: number;
-  /** minutos desde 00:00 no fuso do negócio */
+  /** minutes since 00:00 in the business time zone */
   startMinute: number;
   endMinute: number;
 }
@@ -22,7 +22,7 @@ export interface WorkingInterval {
 export interface ProfessionalSchedule {
   professionalId: string;
   workingHours: WorkingInterval[];
-  /** Períodos ocupados: agendamentos não cancelados e bloqueios (do profissional ou do negócio). */
+  /** Busy periods: non-cancelled appointments and time off (of the professional or the business). */
   busy: TimeRange[];
 }
 
@@ -44,7 +44,7 @@ export interface AnySlot extends Slot {
 
 export interface LocalDate {
   year: number;
-  month: number; // 1-12
+  month: number; // * 1-12
   day: number;
 }
 
@@ -66,12 +66,12 @@ export function formatLocalDate({ year, month, day }: LocalDate): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-/** Dia da semana de uma data de calendário (independe de fuso). */
+/** Weekday of a calendar date (time zone independent). */
 export function weekdayOf(date: LocalDate): number {
   return new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
 }
 
-/** Número de dias entre duas datas de calendário (b - a). */
+/** Number of days between two calendar dates (b - a). */
 export function diffInCalendarDays(a: LocalDate, b: LocalDate): number {
   const ta = Date.UTC(a.year, a.month - 1, a.day);
   const tb = Date.UTC(b.year, b.month - 1, b.day);
@@ -83,19 +83,19 @@ export function addCalendarDays(date: LocalDate, days: number): LocalDate {
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
-/** Data de calendário de um instante no fuso informado. */
+/** Calendar date of an instant in the given time zone. */
 export function toLocalDate(instant: Date, timezone: string): LocalDate {
   const z = new TZDate(instant.getTime(), timezone);
   return { year: z.getFullYear(), month: z.getMonth() + 1, day: z.getDate() };
 }
 
-/** Instante UTC correspondente a "data local + minutos desde 00:00" no fuso. */
+/** UTC instant for "local date + minutes since 00:00" in the time zone. */
 export function localMinuteToInstant(date: LocalDate, minute: number, timezone: string): Date {
   const z = new TZDate(date.year, date.month - 1, date.day, Math.floor(minute / 60), minute % 60, 0, timezone);
   return new Date(z.getTime());
 }
 
-/** [00:00, 24:00) do dia local, em UTC. */
+/** [00:00, 24:00) of the local day, in UTC. */
 export function localDayRange(date: LocalDate, timezone: string): TimeRange {
   return {
     start: localMinuteToInstant(date, 0, timezone),
@@ -107,7 +107,7 @@ export function overlaps(a: TimeRange, b: TimeRange): boolean {
   return a.start.getTime() < b.end.getTime() && b.start.getTime() < a.end.getTime();
 }
 
-/** A data está dentro da janela permitida para agendamento (hoje .. hoje + maxAdvanceDays)? */
+/** Is the date within the booking window (today .. today + maxAdvanceDays)? */
 export function isWithinBookingWindow(date: LocalDate, rules: SlotRules, now: Date): boolean {
   const today = toLocalDate(now, rules.timezone);
   const diff = diffInCalendarDays(today, date);
@@ -122,7 +122,7 @@ export interface ComputeSlotsInput {
   now: Date;
 }
 
-/** Horários livres de UM profissional em uma data local. */
+/** Free slots of ONE professional on a local date. */
 export function computeProfessionalSlots({ date, rules, durationMinutes, schedule, now }: ComputeSlotsInput): Slot[] {
   if (durationMinutes <= 0 || rules.slotIntervalMinutes <= 0) return [];
   if (!isWithinBookingWindow(date, rules, now)) return [];
@@ -156,7 +156,7 @@ export function computeProfessionalSlots({ date, rules, durationMinutes, schedul
   return slots.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
-/** "Qualquer profissional": união dos horários, indicando quem está livre em cada um. */
+/** "Any professional": union of the slots, showing who is free in each one. */
 export function computeAnySlots(
   input: Omit<ComputeSlotsInput, 'schedule'> & { schedules: ProfessionalSchedule[] },
 ): AnySlot[] {
@@ -173,8 +173,8 @@ export function computeAnySlots(
 }
 
 /**
- * Escolhe o profissional para "qualquer um": o livre com menos agendamentos no dia.
- * Empate: mantém a ordem recebida (ordem de exibição), para ser determinístico.
+ * Picks the professional for "any": the free one with the fewest appointments that day.
+ * Tie: keeps the received order (display order), so it is deterministic.
  */
 export function pickLeastBusyProfessional(
   candidateIds: string[],

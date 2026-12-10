@@ -49,7 +49,7 @@ export class SettingsController {
     }
     const data = {
       ...fields,
-      // Token colado à mão substitui uma conexão OAuth (e não tem renovação automática)
+      // ? A manually pasted token replaces an OAuth connection (and has no automatic renewal)
       ...(mercadoPagoToken !== undefined
         ? {
             mercadoPagoTokenEnc: mercadoPagoToken ? encryptSecret(mercadoPagoToken) : null,

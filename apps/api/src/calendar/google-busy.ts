@@ -2,9 +2,9 @@ import { parseLocalDate, localDayRange, type TimeRange } from '../availability/a
 import type { GoogleListedEvent } from './google.client.js';
 
 /**
- * Converte eventos do Google em intervalos ocupados (função pura, testada).
- * Ignora: eventos do próprio Agendaí (já contam como agendamento), cancelados, marcados como
- * "Disponível" (transparent) e convites recusados. Dia inteiro ocupa o dia no fuso do negócio.
+ * Turns Google events into busy intervals (pure, tested function).
+ * Ignores: Agendaí's own events (they already count as appointments), cancelled ones, ones marked as
+ * "Free" (transparent) and declined invitations. All-day events take the whole day in the business time zone.
  */
 export function busyFromGoogleEvents(events: GoogleListedEvent[], timezone: string): TimeRange[] {
   const busy: TimeRange[] = [];
@@ -18,10 +18,10 @@ export function busyFromGoogleEvents(events: GoogleListedEvent[], timezone: stri
       if (!Number.isNaN(start.getTime()) && end > start) busy.push({ start, end });
     } else if (e.start?.date && e.end?.date) {
       try {
-        // end.date é exclusivo no Google
+        // ? end.date is exclusive in Google
         busy.push({ start: localDayRange(parseLocalDate(e.start.date), timezone).start, end: localDayRange(parseLocalDate(e.end.date), timezone).start });
       } catch {
-        // data malformada: ignora
+        // * malformed date: ignore it
       }
     }
   }
