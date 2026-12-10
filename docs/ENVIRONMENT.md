@@ -8,7 +8,7 @@ Where to put them: Vercel → project → **Settings → Environment Variables**
 - **API** project: `agendai` (`https://agendai-five.vercel.app`)
 - **Site** project: `agendai-glev` (`https://agendai-glev.vercel.app`)
 
-Without the integration credentials (WhatsApp, Mercado Pago, Google) everything keeps working in **simulated mode**.
+Without the integration credentials (WhatsApp, Mercado Pago, Google), Pix is not simulated for a non-demo business in production unless `ALLOW_SIMULATIONS=true`: without a Mercado Pago token, online bookings that require a deposit or full payment are created without a Pix charge. Only the demo business simulates Pix. Do not set `ALLOW_SIMULATIONS=true` for a business that takes real payments.
 
 ---
 

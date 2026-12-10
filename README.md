@@ -285,7 +285,7 @@ There are **two Vercel projects** pointing to the same repository (one for `apps
 2. **API (`agendai-api` project)**
    1. Vercel → *Add New Project* → import the repository → **Root Directory: `apps/api`**.
       The **NestJS** preset and the build command are pinned in `apps/api/vercel.json` (entrypoint `src/app.ts`),
-      so there is nothing to configure in the dashboard.
+      so no build settings need to be configured in the dashboard.
    2. Variables: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CRON_SECRET` and `WEB_ORIGIN` (can be temporary; fix it in step 4).
    3. Deploy. The `vercel-build` script runs `prisma generate && prisma migrate deploy && nest build` and seeds the demo **only if the database is empty**.
    4. Check `https://YOUR-API.vercel.app/health` (→ `ok`) and `/docs`.

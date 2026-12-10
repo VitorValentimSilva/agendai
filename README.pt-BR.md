@@ -64,7 +64,7 @@ Os dados da demo são recriados todo dia por um cron (datas sempre relativas a "
   Detalhes com ações **confirmar / concluir / faltou / cancelar** e **"Lembrar no WhatsApp"** (mensagem pronta via `wa.me`).
 - **Novo agendamento** manual (balcão/telefone).
 - **Serviços**, **Profissionais** (expediente com vários intervalos por dia, bloqueios e **comissão %**), **Clientes** (busca, histórico, observações) e **Configurações** (dados do negócio, regras, feriados, **lembretes** e **Pix**).
-- **Mensagens**: lembretes automáticos (cron diário) ou sob demanda, histórico de envios/respostas e simulação de resposta na demo.
+- **Mensagens**: lembretes automáticos (cron) ou sob demanda, histórico de envios/respostas e simulação de resposta na demo.
 - **Fila de espera**: quem está aguardando, quem foi avisado e quem agendou.
 - **Relatórios**: faturamento, comissões por profissional, ticket médio, faltas e serviços no período; **exportação CSV** (Excel pt-BR).
 - **Agenda externa**: link **iCal** secreto por profissional e **Google Calendar** em tempo real (OAuth).

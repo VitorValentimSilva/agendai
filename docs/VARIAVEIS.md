@@ -8,7 +8,7 @@ Onde colocar: Vercel → projeto → **Settings → Environment Variables** → 
 - Projeto da **API**: `agendai` (`https://agendai-five.vercel.app`)
 - Projeto do **site**: `agendai-glev` (`https://agendai-glev.vercel.app`)
 
-Sem as credenciais das integrações (WhatsApp, Mercado Pago, Google) tudo continua funcionando em **modo simulado**.
+Sem as credenciais das integrações (WhatsApp, Mercado Pago, Google), o Pix não é simulado para um negócio que não seja a demo em produção, a menos que `ALLOW_SIMULATIONS=true`: sem token do Mercado Pago, agendamentos online que exigem sinal ou pagamento total são criados sem cobrança Pix. Só o negócio de demonstração simula o Pix. Não ative `ALLOW_SIMULATIONS=true` em um negócio que recebe pagamentos reais.
 
 ---
 

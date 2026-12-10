@@ -57,7 +57,7 @@ Two independent apps, no workspaces and no shared package — each one deploys o
 - Routes have no prefix. Public ones in `src/public`, dashboard in `src/admin` (`@AdminController` + `@Roles`).
   PROFESSIONAL only sees/changes their own schedule — always filter by `user.professionalId`.
 - DTOs with class-validator + `@ApiProperty` (the web generates types from OpenAPI; keep responses typed).
-- User-facing error messages and texts are in pt-BR; code, comments and docs are in English.
+- User-facing error messages and texts are in pt-BR; code, comments and docs are in English (except the Portuguese side of each bilingual pair, e.g. `README.pt-BR.md`, `docs/PROGRESSO.md`, `docs/VARIAVEIS.md`).
 - Comments follow Better Comments tags: `// *` explanation, `// !` warning/hard constraint, `// ?` the why / workaround, `// TODO`.
 - Tests: Vitest (Jest-compatible API; the Nest 12 default).
 
