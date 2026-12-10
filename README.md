@@ -1,165 +1,170 @@
-# Agendaí — agendamento online white-label
+# Agendaí — white-label online booking
+
+**English** | [Português](README.pt-BR.md)
 
 [![CI](https://github.com/VitorValentimSilva/agendai/actions/workflows/ci.yml/badge.svg)](https://github.com/VitorValentimSilva/agendai/actions/workflows/ci.yml)
 
-> Sistema completo de agendamento para barbearias, salões, clínicas e estúdios.
-> A demonstração vem configurada para uma barbearia **fictícia**: **Barbearia Navalha de Ouro** (Campinas – SP).
+> **Fictional portfolio project.** The business, staff and customers in the demo are made up.
 
-**Demo:** https://agendai-glev.vercel.app · **Painel:** https://agendai-glev.vercel.app/admin · **Crie sua agenda:** https://agendai-glev.vercel.app/cadastro · **API (Swagger):** https://agendai-five.vercel.app/docs
+> A complete booking system for barbershops, salons, clinics and studios.
+> The demo is set up for a **fictional** barbershop: **Barbearia Navalha de Ouro** (Campinas, Brazil).
+> The user interface is in Brazilian Portuguese.
 
-| Acesso de demonstração | E-mail | Senha |
+**Demo:** https://agendai-glev.vercel.app · **Dashboard:** https://agendai-glev.vercel.app/admin · **Create your own schedule:** https://agendai-glev.vercel.app/cadastro · **API (Swagger):** https://agendai-five.vercel.app/docs
+
+| Demo access | E-mail | Password |
 | --- | --- | --- |
-| Dono (acesso completo) | `demo@agendai.app` | `demo1234` |
-| Barbeiro (só a própria agenda) | `barbeiro@agendai.app` | `demo1234` |
+| Owner (full access) | `demo@agendai.app` | `demo1234` |
+| Barber (own schedule only) | `barbeiro@agendai.app` | `demo1234` |
 
-Os dados da demo são recriados todo dia por um cron (datas sempre relativas a "hoje").
+The demo data is recreated every day by a cron job (dates are always relative to "today").
 
 <p align="center">
-  <img src="docs/screenshots/01-negocio-1440.png" alt="Página do negócio" width="72%" />
-  <img src="docs/screenshots/01-negocio-375.png" alt="Página do negócio no celular" width="20%" />
+  <img src="docs/screenshots/01-negocio-1440.png" alt="Business page" width="72%" />
+  <img src="docs/screenshots/01-negocio-375.png" alt="Business page on mobile" width="20%" />
 </p>
 
-## Sumário
-- [Funcionalidades](#funcionalidades)
-- [Prints](#prints)
-- [Arquitetura](#arquitetura)
+## Contents
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
 - [Stack](#stack)
-- [Decisões técnicas](#decisões-técnicas)
-- [Rodando localmente](#rodando-localmente)
-- [Variáveis de ambiente](#variáveis-de-ambiente)
-- [Testes](#testes)
-- [Deploy na Vercel + Neon](#deploy-na-vercel--neon)
-- [Estrutura do repositório](#estrutura-do-repositório)
-- [Limitações conhecidas e próximos passos](#limitações-conhecidas-e-próximos-passos)
+- [Technical decisions](#technical-decisions)
+- [Running locally](#running-locally)
+- [Environment variables](#environment-variables)
+- [Tests](#tests)
+- [Deploying to Vercel + Neon](#deploying-to-vercel--neon)
+- [Repository layout](#repository-layout)
+- [Known limitations and next steps](#known-limitations-and-next-steps)
 
-## Funcionalidades
+## Features
 
-### Para o cliente (site público)
-- Página do negócio: endereço, horário de funcionamento com "aberto agora", WhatsApp, serviços com preço e duração, equipe.
-- Agendamento em 5 etapas com stepper animado: **serviço → profissional (ou "qualquer um") → data e horário → dados → confirmação**.
-  - Calendário com dias sem horário desabilitados; horários agrupados em manhã/tarde/noite.
-  - WhatsApp com máscara e validação; e-mail opcional.
-- Tela de sucesso com **código legível** (ex.: `K7Q-4MZ`), **Adicionar ao Google Agenda**, **Baixar .ics** e link pessoal para gerenciar.
-- **Meu agendamento** (link com token secreto): ver, **remarcar** e **cancelar**, respeitando a política de cancelamento.
-- **Pix na confirmação** (sinal ou valor total, via Mercado Pago): QR code, copia e cola, contagem regressiva e confirmação
-  automática; o horário fica reservado até o Pix expirar.
-- **Fila de espera**: num dia lotado o cliente deixa o WhatsApp e é avisado quando alguém cancela, com link direto para agendar.
-- **Lembrete por WhatsApp**: o cliente responde **1** para confirmar ou **2** para cancelar.
-- Estados de carregamento (skeleton), vazio e erro; mobile-first; respeita "reduzir movimento".
+### For customers (public site)
+- Business page: address, opening hours with an "open now" badge, WhatsApp, services with price and duration, team.
+- 5-step booking with an animated stepper: **service → professional (or "anyone") → date and time → details → confirmation**.
+  - Calendar with unavailable days disabled; time slots grouped into morning/afternoon/evening.
+  - WhatsApp field with mask and validation; optional e-mail.
+- Success screen with a **readable code** (e.g. `K7Q-4MZ`), **Add to Google Calendar**, **Download .ics** and a personal link to manage the booking.
+- **My appointment** (link with a secret token): view, **reschedule** and **cancel**, following the cancellation policy.
+- **Pix at checkout** (deposit or full amount, via Mercado Pago): QR code, copy and paste, countdown and automatic
+  confirmation; the slot is held until the Pix expires.
+- **Waitlist**: on a fully booked day the customer leaves their WhatsApp and is notified when someone cancels, with a direct booking link.
+- **WhatsApp reminder**: the customer replies **1** to confirm or **2** to cancel.
+- Loading (skeleton), empty and error states; mobile-first; respects "reduce motion".
 
-### Multiempresa e cadastro self-service
-- **/cadastro**: qualquer negócio cria a própria agenda em 2 minutos (barbearia, salão, clínica ou estúdio), já com serviços,
-  expediente de exemplo e o dono logado no painel.
-- Cada negócio tem seu link: **subdomínio** (`navalha.seudominio.com`, com `ROOT_DOMAIN`) ou **`/n/slug`** (funciona em qualquer domínio).
-  O site e o painel são white-label (nome, segmento e textos vêm do negócio).
+### Multi-tenant and self-service sign-up
+- **/cadastro**: any business creates its own schedule in 2 minutes (barbershop, salon, clinic or studio), with sample
+  services and working hours, and the owner already logged in to the dashboard.
+- Each business has its own link: a **subdomain** (`navalha.yourdomain.com`, with `ROOT_DOMAIN`) or **`/n/slug`** (works on any domain).
+  The site and the dashboard are white-label (name, segment and texts come from the business).
 
-### Para o negócio (painel `/admin`)
-- Login com e-mail e senha (cookie httpOnly) e papéis **OWNER** (tudo) e **PROFESSIONAL** (só a própria agenda).
-- **Dashboard:** agendamentos de hoje e da semana, faturamento previsto e realizado no mês, taxas de cancelamento e de falta, serviços mais vendidos, gráfico dos últimos 30 dias e próximos agendamentos.
-- **Agenda** dia (colunas por profissional, blocos posicionados pelo horário, bloqueios e linha do "agora") e semana.
-  Detalhes com ações **confirmar / concluir / faltou / cancelar** e **"Lembrar no WhatsApp"** (mensagem pronta via `wa.me`).
-- **Novo agendamento** manual (balcão/telefone).
-- **Serviços**, **Profissionais** (expediente com vários intervalos por dia, bloqueios e **comissão %**), **Clientes** (busca, histórico, observações) e **Configurações** (dados do negócio, regras, feriados, **lembretes** e **Pix**).
-- **Mensagens**: lembretes automáticos (cron diário) ou sob demanda, histórico de envios/respostas e simulação de resposta na demo.
-- **Fila de espera**: quem está aguardando, quem foi avisado e quem agendou.
-- **Relatórios**: faturamento, comissões por profissional, ticket médio, faltas e serviços no período; **exportação CSV** (Excel pt-BR).
-- **Agenda externa**: link **iCal** secreto por profissional e **Google Calendar** em tempo real (OAuth).
-- Tema claro/escuro; sidebar vira Sheet no celular.
+### For the business (dashboard at `/admin`)
+- E-mail and password login (httpOnly cookie) with **OWNER** (everything) and **PROFESSIONAL** (own schedule only) roles.
+- **Dashboard:** today's and this week's appointments, expected and actual revenue for the month, cancellation and no-show rates, best-selling services, a 30-day chart and upcoming appointments.
+- **Schedule** by day (one column per professional, blocks positioned by time, time off and a "now" line) and by week.
+  Details with **confirm / complete / no-show / cancel** actions and **"Remind on WhatsApp"** (ready-made `wa.me` message).
+- Manual **new appointment** (walk-in/phone).
+- **Services**, **Professionals** (working hours with several intervals per day, time off and **commission %**), **Customers** (search, history, notes) and **Settings** (business data, rules, holidays, **reminders** and **Pix**).
+- **Messages**: automatic reminders (cron) or on demand, history of sends/replies and a reply simulator in the demo.
+- **Waitlist**: who is waiting, who was notified and who booked.
+- **Reports**: revenue, commissions per professional, average ticket, no-shows and services in the period; **CSV export** (pt-BR Excel).
+- **External calendar**: secret **iCal** link per professional and real-time **Google Calendar** sync (OAuth).
+- Light/dark theme; the sidebar becomes a Sheet on mobile.
 
-### Regras de negócio (o coração)
-- Horários disponíveis consideram: expediente do profissional (inclusive partido), duração do serviço, intervalo entre horários,
-  bloqueios (do profissional ou do negócio), agendamentos existentes (exceto cancelados), antecedência mínima,
-  limite de dias à frente e horários já passados — tudo no **fuso do negócio**.
-- **"Qualquer profissional"**: mostra a união dos horários; ao confirmar, escolhe o livre com **menos agendamentos no dia**.
-- **Sem agendamento duplo**, nem com pedidos simultâneos: garantido pelo banco (exclusion constraint) → resposta **409** amigável.
-- Mudança de status com regras (não dá para concluir ou marcar falta de um agendamento futuro; cancelado/concluído são finais).
+### Business rules (the core)
+- Available slots take into account: the professional's working hours (split shifts included), service duration, slot interval,
+  time off (of the professional or the whole business), existing appointments (except cancelled ones), minimum notice,
+  days-ahead limit and past times — all in the **business time zone**.
+- **"Any professional"**: shows the union of the slots; on confirmation it picks the free one with the **fewest appointments that day**.
+- **No double booking**, not even with simultaneous requests: enforced by the database (exclusion constraint) → friendly **409** response.
+- Status changes follow rules (a future appointment cannot be completed or marked as a no-show; cancelled/completed are final).
 
-## Prints
+## Screenshots
 
-| | Celular (375px) | Desktop (1440px) |
+| | Mobile (375px) | Desktop (1440px) |
 | --- | --- | --- |
-| Página do negócio | <img src="docs/screenshots/01-negocio-375.png" width="180" /> | <img src="docs/screenshots/01-negocio-1440.png" width="480" /> |
-| Etapa 1 — serviço | <img src="docs/screenshots/02-agendar-etapa-1-375.png" width="180" /> | <img src="docs/screenshots/02-agendar-etapa-1-1440.png" width="480" /> |
-| Etapa 2 — profissional | <img src="docs/screenshots/03-agendar-etapa-2-375.png" width="180" /> | <img src="docs/screenshots/03-agendar-etapa-2-1440.png" width="480" /> |
-| Etapa 3 — data e hora | <img src="docs/screenshots/04-agendar-etapa-3-375.png" width="180" /> | <img src="docs/screenshots/04-agendar-etapa-3-1440.png" width="480" /> |
-| Etapa 4 — dados | <img src="docs/screenshots/05-agendar-etapa-4-375.png" width="180" /> | <img src="docs/screenshots/05-agendar-etapa-4-1440.png" width="480" /> |
-| Etapa 5 — confirmação | <img src="docs/screenshots/06-agendar-etapa-5-375.png" width="180" /> | <img src="docs/screenshots/06-agendar-etapa-5-1440.png" width="480" /> |
-| Sucesso | <img src="docs/screenshots/07-sucesso-375.png" width="180" /> | <img src="docs/screenshots/07-sucesso-1440.png" width="480" /> |
-| Login do painel | <img src="docs/screenshots/08-login-375.png" width="180" /> | <img src="docs/screenshots/08-login-1440.png" width="480" /> |
+| Business page | <img src="docs/screenshots/01-negocio-375.png" width="180" /> | <img src="docs/screenshots/01-negocio-1440.png" width="480" /> |
+| Step 1 — service | <img src="docs/screenshots/02-agendar-etapa-1-375.png" width="180" /> | <img src="docs/screenshots/02-agendar-etapa-1-1440.png" width="480" /> |
+| Step 2 — professional | <img src="docs/screenshots/03-agendar-etapa-2-375.png" width="180" /> | <img src="docs/screenshots/03-agendar-etapa-2-1440.png" width="480" /> |
+| Step 3 — date and time | <img src="docs/screenshots/04-agendar-etapa-3-375.png" width="180" /> | <img src="docs/screenshots/04-agendar-etapa-3-1440.png" width="480" /> |
+| Step 4 — details | <img src="docs/screenshots/05-agendar-etapa-4-375.png" width="180" /> | <img src="docs/screenshots/05-agendar-etapa-4-1440.png" width="480" /> |
+| Step 5 — confirmation | <img src="docs/screenshots/06-agendar-etapa-5-375.png" width="180" /> | <img src="docs/screenshots/06-agendar-etapa-5-1440.png" width="480" /> |
+| Success | <img src="docs/screenshots/07-sucesso-375.png" width="180" /> | <img src="docs/screenshots/07-sucesso-1440.png" width="480" /> |
+| Dashboard login | <img src="docs/screenshots/08-login-375.png" width="180" /> | <img src="docs/screenshots/08-login-1440.png" width="480" /> |
 | Dashboard | <img src="docs/screenshots/09-dashboard-375.png" width="180" /> | <img src="docs/screenshots/09-dashboard-1440.png" width="480" /> |
-| Agenda (dia) | <img src="docs/screenshots/10-agenda-dia-375.png" width="180" /> | <img src="docs/screenshots/10-agenda-dia-1440.png" width="480" /> |
-| Serviços | <img src="docs/screenshots/11-servicos-375.png" width="180" /> | <img src="docs/screenshots/11-servicos-1440.png" width="480" /> |
-| Relatórios e comissões | <img src="docs/screenshots/12-relatorios-375.png" width="180" /> | <img src="docs/screenshots/12-relatorios-1440.png" width="480" /> |
-| Mensagens (WhatsApp) | <img src="docs/screenshots/13-mensagens-375.png" width="180" /> | <img src="docs/screenshots/13-mensagens-1440.png" width="480" /> |
-| Fila de espera | <img src="docs/screenshots/14-fila-de-espera-375.png" width="180" /> | <img src="docs/screenshots/14-fila-de-espera-1440.png" width="480" /> |
-| Configurações (Pix e lembretes) | <img src="docs/screenshots/15-configuracoes-375.png" width="180" /> | <img src="docs/screenshots/15-configuracoes-1440.png" width="480" /> |
-| Pix na confirmação | <img src="docs/screenshots/16-pix-375.png" width="180" /> | <img src="docs/screenshots/16-pix-1440.png" width="480" /> |
-| Cadastro self-service | <img src="docs/screenshots/17-cadastro-375.png" width="180" /> | <img src="docs/screenshots/17-cadastro-1440.png" width="480" /> |
+| Schedule (day) | <img src="docs/screenshots/10-agenda-dia-375.png" width="180" /> | <img src="docs/screenshots/10-agenda-dia-1440.png" width="480" /> |
+| Services | <img src="docs/screenshots/11-servicos-375.png" width="180" /> | <img src="docs/screenshots/11-servicos-1440.png" width="480" /> |
+| Reports and commissions | <img src="docs/screenshots/12-relatorios-375.png" width="180" /> | <img src="docs/screenshots/12-relatorios-1440.png" width="480" /> |
+| Messages (WhatsApp) | <img src="docs/screenshots/13-mensagens-375.png" width="180" /> | <img src="docs/screenshots/13-mensagens-1440.png" width="480" /> |
+| Waitlist | <img src="docs/screenshots/14-fila-de-espera-375.png" width="180" /> | <img src="docs/screenshots/14-fila-de-espera-1440.png" width="480" /> |
+| Settings (Pix and reminders) | <img src="docs/screenshots/15-configuracoes-375.png" width="180" /> | <img src="docs/screenshots/15-configuracoes-1440.png" width="480" /> |
+| Pix at checkout | <img src="docs/screenshots/16-pix-375.png" width="180" /> | <img src="docs/screenshots/16-pix-1440.png" width="480" /> |
+| Self-service sign-up | <img src="docs/screenshots/17-cadastro-375.png" width="180" /> | <img src="docs/screenshots/17-cadastro-1440.png" width="480" /> |
 
-Os prints são gerados automaticamente com `npm run screenshots` (veja [Testes](#testes)).
+The screenshots are generated automatically with `npm run screenshots` (see [Tests](#tests)).
 
-## Arquitetura
+## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Navegador
-    C[Cliente / Dono]
+  subgraph Browser
+    C[Customer / Owner]
   end
-  subgraph Vercel["Vercel — projeto web"]
+  subgraph Vercel["Vercel — web project"]
     N["Next.js 16<br/>App Router + proxy.ts"]
   end
-  subgraph Vercel2["Vercel — projeto api"]
-    A["Nest.js 12<br/>(função serverless)"]
-    CR(["Cron diário<br/>/internal/reset-demo"])
+  subgraph Vercel2["Vercel — api project"]
+    A["Nest.js 12<br/>(serverless function)"]
+    CR(["Daily cron<br/>/internal/reset-demo"])
   end
   DB[("PostgreSQL (Neon)<br/>btree_gist + exclusion constraint")]
 
-  C -- "páginas + /api/*" --> N
-  N -- "rewrite /api/:path* → API_URL<br/>(cookie httpOnly fica no domínio do site)" --> A
+  C -- "pages + /api/*" --> N
+  N -- "rewrite /api/:path* → API_URL<br/>(httpOnly cookie stays on the site domain)" --> A
   A -- Prisma --> DB
   CR -- "Authorization: Bearer CRON_SECRET" --> A
   A -. "openapi.json → openapi-typescript" .-> N
 ```
 
-- O navegador **só fala com o Next**. `/api/*` é reescrito para a API, então o cookie de sessão é first-party e não há CORS.
-- A API é **stateless** (JWT em cookie httpOnly), pronta para rodar como função serverless.
-- O web **não importa código da API**: os tipos vêm do OpenAPI (`npm run gen:api`), e o arquivo gerado é versionado.
+- The browser **only talks to Next**. `/api/*` is rewritten to the API, so the session cookie is first-party and there is no CORS.
+- The API is **stateless** (JWT in an httpOnly cookie), ready to run as a serverless function.
+- The web app **does not import API code**: the types come from OpenAPI (`npm run gen:api`) and the generated file is committed.
 
 ## Stack
 
-| Camada | Tecnologias |
+| Layer | Technologies |
 | --- | --- |
-| API | Nest.js 12 (ESM), Prisma 6, PostgreSQL 16, class-validator, @nestjs/swagger, @nestjs/throttler, JWT (@nestjs/jwt), bcryptjs, date-fns + @date-fns/tz |
-| Web | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui (Radix), lucide-react, Motion, TanStack Query, react-hook-form + zod, Recharts (Chart do shadcn), sonner, next-themes, openapi-fetch |
-| Testes | Vitest (unit + e2e com supertest e Postgres real), puppeteer-core (E2E de navegador e prints) |
-| Infra | Vercel (2 projetos + cron), Neon (Postgres), Docker Compose para desenvolvimento |
+| API | Nest.js 12 (ESM), Prisma 6, PostgreSQL 16, class-validator, @nestjs/swagger, custom rate limit (Upstash Redis over REST or in memory), JWT (@nestjs/jwt), bcryptjs, date-fns + @date-fns/tz |
+| Web | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui (Radix), lucide-react, Motion, TanStack Query, react-hook-form + zod, Recharts (shadcn Chart), sonner, next-themes, openapi-fetch |
+| Tests | Vitest (unit + e2e with supertest and a real Postgres), puppeteer-core (browser E2E and screenshots) |
+| Infra | Vercel (2 projects + cron), Neon (Postgres), Docker Compose for development |
 
-## Decisões técnicas
+## Technical decisions
 
-- **Exclusion constraint em vez de "checar antes de inserir".** Checar disponibilidade e depois inserir tem condição de corrida:
-  dois pedidos simultâneos passam na checagem. A migration cria
+- **Exclusion constraint instead of "check before insert".** Checking availability and then inserting has a race condition:
+  two simultaneous requests both pass the check. The migration creates
   `EXCLUDE USING gist ("professionalId" WITH =, tstzrange("startsAt","endsAt",'[)') WITH &&) WHERE (status <> 'CANCELED')`
-  (extensão `btree_gist`). O banco é a fonte da verdade; o serviço traduz a violação (`23P01`) em **409** com mensagem amigável
-  e, em "qualquer profissional", tenta o próximo candidato livre. Há um teste e2e que dispara **10 reservas simultâneas** e confirma que só 1 passa.
-- **Motor de disponibilidade puro** (`apps/api/src/availability/availability.engine.ts`): recebe expedientes, ocupações, regras e `now`,
-  sem banco nem relógio global. Isso torna os casos difíceis (expediente partido, fuso, virada de dia, antecedência) fáceis de testar.
-- **UTC no banco, regras no fuso do negócio.** Tudo é `timestamptz`; expedientes são "minutos desde 00:00" locais e convertidos
-  com `@date-fns/tz` (`TZDate`). O fuso é um campo do negócio (`America/Sao_Paulo` por padrão).
-- **Cookie httpOnly + rewrite no Next.** Evita token em `localStorage` e problemas de cookie entre domínios. `SameSite=Lax`, `Secure` em produção.
-  O `proxy.ts` do Next faz só a checagem otimista; quem valida o JWT é a API.
-- **Token de gerenciamento + código curto.** O cliente gerencia o agendamento por um token aleatório de 192 bits (link pessoal);
-  o código curto (sem caracteres ambíguos) serve para conversa humana.
-- **Preço congelado no agendamento** (`priceCents`), para relatórios não mudarem se o preço do serviço mudar.
-- **Exclusão "suave"**: serviço/profissional com histórico é desativado em vez de apagado.
-- **Tipos do front gerados do OpenAPI** (sem pacote compartilhado): cada app faz deploy sozinho, e o contrato é o Swagger.
-- **Swagger com assets por CDN**: em função serverless os arquivos estáticos do `swagger-ui-dist` não são servidos; a rota `/docs` entrega um HTML que carrega CSS/JS do jsDelivr e lê `/openapi.json`.
-- **Vitest em vez de Jest**: o Nest 12 é ESM-only e já vem com Vitest (API compatível com Jest: `describe/it/expect`).
-- **Prisma 6**: mantém `url`/`directUrl` no `schema.prisma` (exigido pelo projeto e pela Neon com pooler).
-- **Componentes shadcn/ui escritos no repositório** (padrão do shadcn: o código é seu). Tema por tokens CSS — trocar a paleta para outro cliente é editar `globals.css`.
+  (`btree_gist` extension). The database is the source of truth; the service turns the violation (`23P01`) into a **409** with a friendly
+  message and, for "any professional", tries the next free candidate. An e2e test fires **10 simultaneous bookings** and checks that only 1 succeeds.
+- **Pure availability engine** (`apps/api/src/availability/availability.engine.ts`): it receives working hours, busy periods, rules and `now`,
+  with no database and no global clock. That makes the hard cases (split shifts, time zones, day boundaries, minimum notice) easy to test.
+- **UTC in the database, rules in the business time zone.** Everything is `timestamptz`; working hours are local "minutes since 00:00"
+  converted with `@date-fns/tz` (`TZDate`). The time zone is a field of the business (`America/Sao_Paulo` by default).
+- **httpOnly cookie + Next rewrite.** Avoids tokens in `localStorage` and cross-domain cookie problems. `SameSite=Lax`, `Secure` in production.
+  Next's `proxy.ts` only does an optimistic check; the API is the one that validates the JWT.
+- **Management token + short code.** The customer manages the booking with a random 192-bit token (personal link);
+  the short code (no ambiguous characters) is for human conversation.
+- **Price frozen on the appointment** (`priceCents`), so reports do not change when the service price changes.
+- **Soft delete**: services/professionals with history are deactivated instead of deleted.
+- **Front-end types generated from OpenAPI** (no shared package): each app deploys on its own, and Swagger is the contract.
+- **Swagger with CDN assets**: in a serverless function the static files of `swagger-ui-dist` are not served; the `/docs` route returns HTML that loads CSS/JS from jsDelivr and reads `/openapi.json`.
+- **Vitest instead of Jest**: Nest 12 is ESM-only and ships with Vitest (Jest-compatible API: `describe/it/expect`).
+- **Prisma 6**: keeps `url`/`directUrl` in `schema.prisma` (required by the project and by Neon with a pooler).
+- **shadcn/ui components live in the repository** (the shadcn way: the code is yours). Theming uses CSS tokens — changing the palette for another client means editing `globals.css`.
 
-## Rodando localmente
+## Running locally
 
-Pré-requisitos: **Node 22**, **npm** e **Docker** (ou um PostgreSQL 16 local).
+Requirements: **Node 22**, **npm** and **Docker** (or a local PostgreSQL 16).
 
 ```bash
 docker compose up -d
@@ -177,9 +182,9 @@ npx prisma migrate deploy && npm run db:seed
 npm run start:dev
 ```
 
-API em http://localhost:3001 · Swagger em http://localhost:3001/docs · `GET /health` → `ok`.
+API at http://localhost:3001 · Swagger at http://localhost:3001/docs · `GET /health` → `ok`.
 
-Em outro terminal:
+In another terminal:
 
 ```bash
 cd apps/web && cp .env.example .env.local && npm install
@@ -189,75 +194,75 @@ cd apps/web && cp .env.example .env.local && npm install
 npm run dev
 ```
 
-Site em http://localhost:3000 · Painel em http://localhost:3000/admin.
+Site at http://localhost:3000 · Dashboard at http://localhost:3000/admin.
 
-Outros comandos úteis:
+Other useful commands:
 
-| App | Comando | O que faz |
+| App | Command | What it does |
 | --- | --- | --- |
-| api | `npm run db:seed` | Recria os dados da demo (apaga só o negócio demo) |
-| api | `npm run openapi` | Gera `openapi.json` sem precisar de banco |
-| web | `npm run gen:api` | Gera `src/lib/api/schema.d.ts` a partir da API rodando (ou de `../api/openapi.json`) |
-| web | `npm run screenshots` | Gera os prints em `docs/screenshots` (API + web rodando, `CHROME_PATH`) |
-| web | `npm run e2e:browser` | Agenda pelo navegador e confere no painel |
+| api | `npm run db:seed` | Recreates the demo data (only deletes the demo business) |
+| api | `npm run openapi` | Generates `openapi.json` without a database |
+| web | `npm run gen:api` | Generates `src/lib/api/schema.d.ts` from the running API (or from `../api/openapi.json`) |
+| web | `npm run screenshots` | Generates the screenshots in `docs/screenshots` (API + web running, `CHROME_PATH`) |
+| web | `npm run e2e:browser` | Books through the browser and checks the dashboard |
 
-## Variáveis de ambiente
+## Environment variables
 
-> Passo a passo de **como conseguir cada uma** (Upstash, cron-job.org, Mercado Pago, WhatsApp, Google, domínio):
-> [docs/VARIAVEIS.md](docs/VARIAVEIS.md).
+> Step-by-step guide on **how to get each one** (Upstash, cron-job.org, Mercado Pago, WhatsApp, Google, custom domain):
+> [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 
 ### `apps/api/.env`
 
-| Variável | Obrigatória | Descrição |
+| Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | sim | Postgres. Na Neon, a URL **pooled** (com `-pooler`) |
-| `DIRECT_URL` | sim | Postgres sem pooler (usado pelo `prisma migrate`) |
-| `JWT_SECRET` | sim (produção) | Segredo do JWT da sessão (`openssl rand -base64 32`) |
-| `WEB_ORIGIN` | sim | URL do site (CORS e links do `.ics`) |
-| `CRON_SECRET` | sim | Protege `/internal/*` (a Vercel envia no cron) |
-| `PUBLIC_API_URL` | sim | URL pública da API (feed iCal, webhook do Mercado Pago, retorno do Google) |
-| `PROXY_SECRET` | sim | **Mesmo valor no site.** Autentica o IP real do cliente repassado pelo proxy (rate limit) |
-| `ENCRYPTION_KEY` | sim (produção) | 32 bytes em base64 (`openssl rand -base64 32`) — cifra tokens do Mercado Pago e Google |
-| `ROOT_DOMAIN` | não | Domínio raiz para subdomínios por negócio (ex.: `agendai.com.br`) |
-| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | não | WhatsApp Cloud API. Sem eles, lembretes em **modo simulado** |
-| `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | não | Validação do webhook da Meta (`/webhooks/whatsapp`) |
-| `WHATSAPP_REMINDER_TEMPLATE`, `WHATSAPP_WAITLIST_TEMPLATE` | não | Templates aprovados (mensagens fora da janela de 24h) |
-| `MP_ACCESS_TOKEN` | não | Token do Mercado Pago da plataforma (cada negócio também pode salvar o próprio). Sem token, Pix **simulado** |
-| `ALLOW_SIMULATIONS` | não | `true` libera Pix simulado para qualquer negócio. Padrão: só fora de produção; em produção, só a demo simula |
-| `MP_CLIENT_ID`, `MP_CLIENT_SECRET` | não | OAuth da aplicação da plataforma: botão **Conectar Mercado Pago** em cada negócio (redirect `PUBLIC_API_URL/integrations/mercadopago/callback`) |
-| `MP_WEBHOOK_SECRET` | não | Chave das notificações do Mercado Pago (valida `x-signature`) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | não | OAuth do Google Calendar (redirect: `PUBLIC_API_URL/integrations/google/callback`) |
-| `PORT` | não | Porta local (padrão 3001) |
-| `BUSINESS_SLUG` | não | Negócio servido pelas rotas públicas (padrão `navalha-de-ouro`) |
-| `THROTTLE_LIMIT` / `BOOKING_THROTTLE_LIMIT` | não | Limites por minuto por IP (padrão 60 / 10) |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | não | Rate limit distribuído (Upstash Redis; aceita também `KV_REST_API_*`). Sem eles, contador em memória |
-| `TEST_DATABASE_URL` | não | Banco dos testes e2e (padrão `agendai_test` local) |
+| `DATABASE_URL` | yes | Postgres. On Neon, the **pooled** URL (with `-pooler`) |
+| `DIRECT_URL` | yes | Postgres without the pooler (used by `prisma migrate`) |
+| `JWT_SECRET` | yes (production) | Session JWT secret (`openssl rand -base64 32`) |
+| `WEB_ORIGIN` | yes | Site URL (CORS and `.ics` links) |
+| `CRON_SECRET` | yes | Protects `/internal/*` (Vercel sends it in the cron) |
+| `PUBLIC_API_URL` | yes | Public API URL (iCal feed, Mercado Pago webhook, Google callback) |
+| `PROXY_SECRET` | yes | **Same value on the site.** Authenticates the real client IP forwarded by the proxy (rate limit) |
+| `ENCRYPTION_KEY` | yes (production) | 32 bytes in base64 (`openssl rand -base64 32`) — encrypts the Mercado Pago and Google tokens |
+| `ROOT_DOMAIN` | no | Root domain for per-business subdomains (e.g. `agendai.com.br`) |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | no | WhatsApp Cloud API. Without them, reminders run in **simulated mode** |
+| `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | no | Meta webhook validation (`/webhooks/whatsapp`) |
+| `WHATSAPP_REMINDER_TEMPLATE`, `WHATSAPP_WAITLIST_TEMPLATE` | no | Approved templates (messages outside the 24h window) |
+| `MP_ACCESS_TOKEN` | no | Platform Mercado Pago token (each business can also save its own). Without a token, Pix is **simulated** |
+| `ALLOW_SIMULATIONS` | no | `true` enables simulated Pix for any business. Default: only outside production; in production, only the demo simulates |
+| `MP_CLIENT_ID`, `MP_CLIENT_SECRET` | no | OAuth of the platform application: **Conectar Mercado Pago** button for each business (redirect `PUBLIC_API_URL/integrations/mercadopago/callback`) |
+| `MP_WEBHOOK_SECRET` | no | Mercado Pago notifications key (validates `x-signature`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Google Calendar OAuth (redirect: `PUBLIC_API_URL/integrations/google/callback`) |
+| `PORT` | no | Local port (default 3001) |
+| `BUSINESS_SLUG` | no | Business served by the public routes (default `navalha-de-ouro`) |
+| `THROTTLE_LIMIT` / `BOOKING_THROTTLE_LIMIT` | no | Per-minute limits per IP (default 60 / 10) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Distributed rate limit (Upstash Redis; also accepts `KV_REST_API_*`). Without them, an in-memory counter |
+| `TEST_DATABASE_URL` | no | e2e test database (default: local `agendai_test`) |
 
 ### `apps/web/.env.local`
 
-| Variável | Obrigatória | Descrição |
+| Variable | Required | Description |
 | --- | --- | --- |
-| `API_URL` | sim | URL da API (padrão `http://localhost:3001`) — usada no rewrite `/api/*` |
-| `PROXY_SECRET` | sim | Mesmo valor da API |
-| `NEXT_PUBLIC_ROOT_DOMAIN` | não | Mesmo valor do `ROOT_DOMAIN` da API (subdomínios por negócio) |
-| `OPENAPI_URL` | não | Fonte do `npm run gen:api` |
-| `CHROME_PATH` / `WEB_URL` | não | Para `npm run screenshots` e `npm run e2e:browser` |
+| `API_URL` | yes | API URL (default `http://localhost:3001`) — used by the `/api/*` rewrite |
+| `PROXY_SECRET` | yes | Same value as the API |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | no | Same value as the API's `ROOT_DOMAIN` (per-business subdomains) |
+| `OPENAPI_URL` | no | Source for `npm run gen:api` |
+| `CHROME_PATH` / `WEB_URL` | no | For `npm run screenshots` and `npm run e2e:browser` |
 
-## Testes
+## Tests
 
 ```bash
 cd apps/api && npm run lint && npm test && npm run test:e2e && npm run build
 ```
 
-- **Unitários** (`npm test`): motor de disponibilidade (expediente partido, bloqueios, serviço que não cabe no fim do expediente,
-  antecedência, limite de dias, fuso horário, virada de dia, "qualquer profissional"), regras de status/política de cancelamento e `.ics`.
-  Também: regras de Pix e assinatura do Mercado Pago, interpretação das respostas do WhatsApp, relatório/comissões,
-  CSV (escape e proteção contra injeção de fórmula), criptografia, origem permitida e rate limit.
-- **E2E** (`npm run test:e2e`, Postgres real no banco `agendai_test`, recriado a cada execução):
-  fluxo agendar → painel → cancelar pelo link; remarcação; política de cancelamento; permissões OWNER × PROFESSIONAL;
-  reset protegido por `CRON_SECRET`; **10 reservas simultâneas do mesmo horário → 1 × 201 e 9 × 409** (e 3 rodadas com
-  "qualquer profissional"); multiempresa e cadastro; CSRF e headers; lembretes, resposta simulada e webhook da Meta assinado;
-  Pix (sinal, expiração, desistência, Mercado Pago com webhook assinado); fila de espera; relatórios, CSV, feed iCal e Google.
+- **Unit** (`npm test`): availability engine (split shifts, time off, a service that does not fit at the end of the day,
+  minimum notice, days-ahead limit, time zones, day boundaries, "any professional"), status rules/cancellation policy and `.ics`.
+  Also: Pix rules and the Mercado Pago signature, WhatsApp reply parsing, report/commissions,
+  CSV (escaping and formula injection protection), encryption, allowed origins and rate limiting.
+- **E2E** (`npm run test:e2e`, real Postgres in the `agendai_test` database, recreated on every run):
+  book → dashboard → cancel through the link; rescheduling; cancellation policy; OWNER × PROFESSIONAL permissions;
+  reset protected by `CRON_SECRET`; **10 simultaneous bookings of the same slot → 1 × 201 and 9 × 409** (plus 3 rounds with
+  "any professional"); multi-tenancy and sign-up; CSRF and headers; reminders, simulated reply and signed Meta webhook;
+  Pix (deposit, expiration, giving up, Mercado Pago with a signed webhook); waitlist; reports, CSV, iCal feed and Google.
 
 ```bash
 cd apps/web && npm run lint && npm run build
@@ -267,98 +272,97 @@ cd apps/web && npm run lint && npm run build
 CHROME_PATH=/usr/bin/google-chrome npm run e2e:browser
 ```
 
-## Deploy na Vercel + Neon
+## Deploying to Vercel + Neon
 
-São **dois projetos na Vercel** apontando para o mesmo repositório (um para `apps/api`, outro para `apps/web`).
+There are **two Vercel projects** pointing to the same repository (one for `apps/api`, another for `apps/web`).
 
-1. **Banco (Neon)**
-   1. Crie um projeto em [neon.tech](https://neon.tech) (região próxima, ex.: São Paulo).
-   2. Em *Connection Details*, copie a URL **pooled** (host com `-pooler`) → `DATABASE_URL`
-      e a URL **direta** → `DIRECT_URL`. Mantenha `?sslmode=require`; na pooled acrescente `&pgbouncer=true&connect_timeout=15`.
-   3. Não é preciso criar a extensão `btree_gist` manualmente: a migration faz isso.
+1. **Database (Neon)**
+   1. Create a project at [neon.tech](https://neon.tech) (a nearby region, e.g. São Paulo).
+   2. In *Connection Details*, copy the **pooled** URL (host with `-pooler`) → `DATABASE_URL`
+      and the **direct** URL → `DIRECT_URL`. Keep `?sslmode=require`; on the pooled one add `&pgbouncer=true&connect_timeout=15`.
+   3. There is no need to create the `btree_gist` extension by hand: the migration does it.
 
-2. **API (projeto `agendai-api`)**
-   1. Vercel → *Add New Project* → importe o repositório → **Root Directory: `apps/api`**.
-      O preset **NestJS** e o comando de build já estão fixados em `apps/api/vercel.json` (entrypoint `src/app.ts`),
-      então não é preciso configurar build no painel.
-   2. Variáveis: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CRON_SECRET` e `WEB_ORIGIN` (pode ser provisório; ajuste no passo 4).
-   3. Deploy. O script `vercel-build` roda `prisma generate && prisma migrate deploy && nest build` e popula a demo **só se o banco estiver vazio**.
-   4. Confira `https://SEU-API.vercel.app/health` (→ `ok`) e `/docs`.
-   5. Os crons de `apps/api/vercel.json` chamam `GET /internal/reset-demo` (6h UTC) e `GET /internal/send-reminders` (12h UTC = 9h em Brasília);
-      a Vercel envia `Authorization: Bearer $CRON_SECRET` automaticamente. No plano Hobby os crons são diários, então os
-      lembretes "X horas antes" são disparados a cada 15 min por um agendador externo grátis (**cron-job.org**) chamando
-      `/internal/send-reminders` com o mesmo header — ver [docs/VARIAVEIS.md](docs/VARIAVEIS.md#2-lembretes-a-cada-15-minutos--cron-joborg).
-   6. **Integrações reais (opcionais)** — sem elas tudo funciona em modo simulado:
-      - **WhatsApp (Meta for Developers → WhatsApp → Configuration):** webhook `https://SUA-API/webhooks/whatsapp`, token de
-        verificação = `WHATSAPP_VERIFY_TOKEN`, assine o campo `messages`. Crie templates de lembrete (6 variáveis: nome, negócio,
-        serviço, profissional, data, hora + botões de resposta rápida) e de fila de espera (5 variáveis).
-      - **Mercado Pago (Suas integrações → Webhooks):** URL `https://SUA-API/webhooks/mercadopago`, evento *Order (Mercado Pago)* (Checkout Transparente via **API de Orders**);
-        copie a assinatura secreta para `MP_WEBHOOK_SECRET`. Cada negócio conecta a própria conta em Configurações → Pagamento via Pix → **Conectar Mercado Pago** (OAuth; cadastre a URL de redirecionamento `https://SUA-API/integrations/mercadopago/callback` na aplicação).
-      - **Google Cloud (APIs e serviços):** ative a Google Calendar API, crie um cliente OAuth "Aplicativo da Web" com o
-        redirect `https://SUA-API/integrations/google/callback`.
+2. **API (`agendai-api` project)**
+   1. Vercel → *Add New Project* → import the repository → **Root Directory: `apps/api`**.
+      The **NestJS** preset and the build command are pinned in `apps/api/vercel.json` (entrypoint `src/app.ts`),
+      so no build settings need to be configured in the dashboard.
+   2. Variables: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CRON_SECRET` and `WEB_ORIGIN` (can be temporary; fix it in step 4).
+   3. Deploy. The `vercel-build` script runs `prisma generate && prisma migrate deploy && nest build` and seeds the demo **only if the database is empty**.
+   4. Check `https://YOUR-API.vercel.app/health` (→ `ok`) and `/docs`.
+   5. The crons in `apps/api/vercel.json` call `GET /internal/reset-demo` (6am UTC) and `GET /internal/send-reminders` (12pm UTC = 9am in Brasília);
+      Vercel sends `Authorization: Bearer $CRON_SECRET` automatically. On the Hobby plan crons run daily, so the
+      "X hours before" reminders are triggered every 15 min by a free external scheduler (**cron-job.org**) calling
+      `/internal/send-reminders` with the same header — see [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#2-reminders-every-15-minutes--cron-joborg).
+   6. **Real integrations (optional)** — without them everything runs in simulated mode:
+      - **WhatsApp (Meta for Developers → WhatsApp → Configuration):** webhook `https://YOUR-API/webhooks/whatsapp`,
+        verify token = `WHATSAPP_VERIFY_TOKEN`, subscribe to the `messages` field. Create a reminder template (6 variables: name, business,
+        service, professional, date, time + quick-reply buttons) and a waitlist template (5 variables).
+      - **Mercado Pago (Your integrations → Webhooks):** URL `https://YOUR-API/webhooks/mercadopago`, event *Order (Mercado Pago)* (Checkout Transparente via the **Orders API**);
+        copy the secret signature into `MP_WEBHOOK_SECRET`. Each business connects its own account in Configurações → Pagamento via Pix → **Conectar Mercado Pago** (OAuth; register the redirect URL `https://YOUR-API/integrations/mercadopago/callback` in the application).
+      - **Google Cloud (APIs & Services):** enable the Google Calendar API and create a "Web application" OAuth client with the
+        redirect `https://YOUR-API/integrations/google/callback`.
 
-   > **Problema comum — toda rota da API dá `404 NOT_FOUND`:** o projeto foi criado com outro Framework Preset
-   > (ex.: Vite) ou sem Root Directory `apps/api`. Nesse caso o build passa, mas a Vercel publica só arquivos
-   > estáticos e nenhuma função do Nest. Confira Root Directory = `apps/api` e Framework Preset = **NestJS**
-   > (o `vercel.json` já força isso) e faça *Redeploy*.
+   > **Common issue — every API route returns `404 NOT_FOUND`:** the project was created with another Framework Preset
+   > (e.g. Vite) or without Root Directory `apps/api`. The build passes, but Vercel only publishes static
+   > files and no Nest function. Check Root Directory = `apps/api` and Framework Preset = **NestJS**
+   > (`vercel.json` already forces it) and *Redeploy*.
 
-3. **Web (projeto `agendai-web`)**
-   1. Novo projeto com o mesmo repositório → **Root Directory: `apps/web`** (Next.js detectado).
-   2. Variáveis: `API_URL=https://SEU-API.vercel.app` e `PROXY_SECRET` (o mesmo da API).
-   3. Em **Settings → Deployment Protection**, deixe a Vercel Authentication só para **Preview** nos dois projetos
-      (senão o site não consegue chamar a API e os visitantes veem a tela de login da Vercel).
-   3. Deploy.
+3. **Web (`agendai-web` project)**
+   1. New project with the same repository → **Root Directory: `apps/web`** (Next.js is detected).
+   2. Variables: `API_URL=https://YOUR-API.vercel.app` and `PROXY_SECRET` (the same as the API).
+   3. In **Settings → Deployment Protection**, keep Vercel Authentication on **Preview** only in both projects
+      (otherwise the site cannot call the API and visitors see the Vercel login screen).
+   4. Deploy.
 
-4. **Ligue as pontas:** no projeto da API, defina `WEB_ORIGIN=https://SEU-WEB.vercel.app` e faça *Redeploy*.
-   Preencha o link da demo no topo deste README.
+4. **Connect both ends:** in the API project, set `WEB_ORIGIN=https://YOUR-WEB.vercel.app` and *Redeploy*.
 
-> Dica: com domínio próprio, use `agendamento.seudominio.com.br` no web e `api.seudominio.com.br` na API.
+> Tip: with your own domain, use `booking.yourdomain.com` for the web app and `api.yourdomain.com` for the API.
 
-## Estrutura do repositório
+## Repository layout
 
 ```
 apps/
-  api/                    Nest.js (deploy independente)
-    prisma/               schema + migrations (inclui a exclusion constraint)
+  api/                    Nest.js (deploys on its own)
+    prisma/               schema + migrations (including the exclusion constraint)
     src/
-      availability/       motor de disponibilidade (puro) + serviço
-      appointments/       criação, token, status, .ics
-      public/  admin/     controladores públicos e do painel
-      auth/               login, cookie, guard de papéis
-      demo/               dados fictícios, seed e seed-if-empty
-      app.ts              entrypoint (convenção da Vercel)
-    test/                 e2e (fluxo, permissões, concorrência)
-  web/                    Next.js (deploy independente)
-    src/app/(public)      site do cliente
-    src/app/admin         painel
-    src/components/ui     componentes shadcn/ui
-    src/lib/api           client tipado + schema gerado do OpenAPI
-    scripts/              gen:api, prints e E2E de navegador
+      availability/       availability engine (pure) + service
+      appointments/       creation, token, status, .ics
+      public/  admin/     public and dashboard controllers
+      auth/               login, cookie, role guard
+      demo/               fictional data, seed and seed-if-empty
+      app.ts              entrypoint (Vercel convention)
+    test/                 e2e (flow, permissions, concurrency)
+  web/                    Next.js (deploys on its own)
+    src/app/(public)      customer site
+    src/app/admin         dashboard
+    src/components/ui     shadcn/ui components
+    src/lib/api           typed client + schema generated from OpenAPI
+    scripts/              gen:api, screenshots and browser E2E
 docs/
-  PROGRESSO.md  screenshots/
+  PROGRESS.md · PROGRESSO.md (pt-BR)  ENVIRONMENT.md · VARIAVEIS.md (pt-BR)  screenshots/
 docker-compose.yml
 ```
 
-## Limitações conhecidas e próximos passos
+## Known limitations and next steps
 
-**Limitações**
-- Mensagens do WhatsApp iniciadas pelo negócio fora da janela de 24h exigem templates aprovados pela Meta
-  (o aviso de Pix reativado/estornado é texto livre: sem template, pode não chegar fora da janela).
-- O Google bloqueia horários pelos eventos *Ocupado* da agenda pessoal (cache de 2 min); o painel (agendamento manual)
-  não consulta o Google — o dono decide os encaixes.
-- Agendamento manual respeita expediente e bloqueios (não permite "encaixe" fora do horário).
-- Sem Upstash configurado (ou se ele cair), o rate limit volta a ser por instância.
+**Limitations**
+- WhatsApp messages started by the business outside the 24h window require templates approved by Meta
+  (the reactivated/refunded Pix notice is free text: without a template it may not arrive outside the window).
+- Google blocks slots based on *Busy* events in the personal calendar (2-minute cache); the dashboard (manual booking)
+  does not check Google — the owner decides the extra bookings.
+- Manual booking respects working hours and time off (no "squeezing in" outside working hours).
+- Without Upstash configured (or if it goes down), the rate limit is per instance again.
 
-**Resolvido na v3**
-- Rate limit distribuído com Upstash Redis (fallback em memória).
-- Lembretes a cada 15 min via cron-job.org (o cron diário da Vercel fica como rede de segurança).
-- Pix pago depois de expirar: reativa o agendamento se o horário seguir livre; senão estorna pelo Mercado Pago e avisa o
-  cliente. Estorno recusado aparece no dashboard em "Pix a estornar".
-- Compromissos pessoais no Google Calendar bloqueiam horários no site.
-- A página "meu agendamento" mostra o negócio do agendamento em qualquer domínio.
+**Solved in v3**
+- Distributed rate limit with Upstash Redis (in-memory fallback).
+- Reminders every 15 min via cron-job.org (the daily Vercel cron stays as a safety net).
+- Pix paid after expiring: reactivates the appointment if the slot is still free; otherwise refunds it through Mercado Pago and notifies the
+  customer. A refused refund shows up in the dashboard under "Pix a estornar".
+- Personal events in Google Calendar block slots on the site.
+- The "my appointment" page shows the appointment's business on any domain.
 
-**Próximas melhorias sugeridas**
-1. Planos e cobrança recorrente dos negócios (SaaS), com limites por plano.
-2. Estorno automático do sinal no cancelamento dentro da política.
-3. Avaliações pós-atendimento e programa de fidelidade.
-4. Filas para envios em massa (ex.: Upstash QStash).
+**Suggested next improvements**
+1. Plans and recurring billing for businesses (SaaS), with per-plan limits.
+2. Automatic deposit refund when cancelling within the policy.
+3. Post-appointment reviews and a loyalty program.
+4. Queues for bulk sends (e.g. Upstash QStash).

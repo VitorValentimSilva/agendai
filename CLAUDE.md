@@ -1,64 +1,66 @@
 # CLAUDE.md — Agendaí
 
-Sistema de agendamento online white-label (demo: "Barbearia Navalha de Ouro", fictícia).
-Dois apps independentes, sem workspaces e sem pacote compartilhado — cada um faz deploy sozinho.
+White-label online booking system (demo: "Barbearia Navalha de Ouro", fictional).
+Two independent apps, no workspaces and no shared package — each one deploys on its own.
 
-## Estrutura
-- `apps/api` — Nest.js 12 (ESM), Prisma 6, PostgreSQL. Entrypoint `src/app.ts` (convenção da Vercel).
-- `apps/web` — Next.js (App Router), Tailwind, shadcn/ui. Fala com a API via rewrite `/api/*`.
-- `docs/` — `PROGRESSO.md` (status), `screenshots/`.
+## Structure
+- `apps/api` — Nest.js 12 (ESM), Prisma 6, PostgreSQL. Entrypoint `src/app.ts` (Vercel convention).
+- `apps/web` — Next.js (App Router), Tailwind, shadcn/ui. Talks to the API through the `/api/*` rewrite.
+- `docs/` — `PROGRESS.md` / `PROGRESSO.md` (status, EN / pt-BR), `ENVIRONMENT.md` / `VARIAVEIS.md` (variables guide), `screenshots/`.
 
-## Comandos (API, em `apps/api`)
-- `npm run start:dev` — API em http://localhost:3001 (lê `.env`). Swagger: `/docs`.
-- `npm test` — unitários (Vitest). `npm run test:e2e` — e2e no banco `agendai_test` (é recriado!).
-- `npm run lint` (oxlint type-aware) · `npm run typecheck` · `npm run build`.
-- `npx prisma migrate dev` · `npm run db:seed` (recria a demo) · `npm run openapi` (gera `openapi.json`).
+## Commands (API, in `apps/api`)
+- `npm run start:dev` — API at http://localhost:3001 (reads `.env`). Swagger: `/docs`.
+- `npm test` — unit tests (Vitest). `npm run test:e2e` — e2e on the `agendai_test` database (it is recreated!).
+- `npm run lint` (type-aware oxlint) · `npm run typecheck` · `npm run build`.
+- `npx prisma migrate dev` · `npm run db:seed` (recreates the demo) · `npm run openapi` (generates `openapi.json`).
 
-## Comandos (web, em `apps/web`)
-- `npm run dev` — site em http://localhost:3000 (precisa da API; `API_URL` no `.env.local`).
+## Commands (web, in `apps/web`)
+- `npm run dev` — site at http://localhost:3000 (needs the API; `API_URL` in `.env.local`).
 - `npm run lint` · `npm run typecheck` · `npm run build`.
-- `npm run gen:api` — regenera `src/lib/api/schema.d.ts` do OpenAPI (rode após mudar DTOs da API e commite o arquivo).
-- `npm run screenshots` / `npm run e2e:browser` — puppeteer-core com `CHROME_PATH` (API + web rodando).
+- `npm run gen:api` — regenerates `src/lib/api/schema.d.ts` from OpenAPI (run it after changing API DTOs and commit the file).
+- `npm run screenshots` / `npm run e2e:browser` — puppeteer-core with `CHROME_PATH` (API + web running).
 
-## Web — pontos de atenção (Next 16)
-- Middleware se chama `src/proxy.ts`. `cacheComponents` está ligado: não leia `Date.now()`/`new Date()` durante o
-  prerender de componentes (use dentro de dados carregados no cliente, efeitos ou `useNow`); `useSearchParams`/`useParams`
-  em client components precisam de `<Suspense>` na página.
-- Componentes shadcn/ui ficam em `src/components/ui` (escritos à mão; o registry não é acessível nesta máquina).
-- Tema por tokens em `src/app/globals.css` (`--gold`, `--primary`...). Datas/moeda via `src/lib/format.ts` (pt-BR, fuso do negócio).
-- React Compiler: evite `form.watch()` (use `useWatch`) e `useMemo` manual com dependências instáveis.
-- Dados via TanStack Query (`src/hooks/use-public.ts`, `src/hooks/use-admin.ts`) + `unwrap()` de `src/lib/api/client.ts`.
+## Web — things to watch (Next 16)
+- Middleware is called `src/proxy.ts`. `cacheComponents` is on: do not read `Date.now()`/`new Date()` while prerendering
+  components (use it inside client-loaded data, effects or `useNow`); `useSearchParams`/`useParams` in client components
+  need a `<Suspense>` on the page.
+- shadcn/ui components live in `src/components/ui` (written by hand; the registry is not reachable from this machine).
+- Theme through tokens in `src/app/globals.css` (`--gold`, `--primary`...). Dates/currency through `src/lib/format.ts` (pt-BR, business time zone).
+- React Compiler: avoid `form.watch()` (use `useWatch`) and manual `useMemo` with unstable dependencies.
+- Data through TanStack Query (`src/hooks/use-public.ts`, `src/hooks/use-admin.ts`) + `unwrap()` from `src/lib/api/client.ts`.
 
-## Módulos da v2 (API)
-- `src/messaging` — WhatsApp Cloud API (`WhatsAppClient`, simulado sem token), lembretes, webhook `/webhooks/whatsapp`.
-- `src/payments` — Pix Mercado Pago via **Orders API** (`/v1/orders`, `MercadoPagoClient`), status `PENDING_PAYMENT`,
-  webhook `/webhooks/mercadopago` (type=order). Ao expirar/cancelar, a order é cancelada no MP.
-  Cada negócio conecta a conta por OAuth (`MercadoPagoOAuthService`, `MP_CLIENT_ID/SECRET`); `PaymentsService.tokenFor`
-  renova o token perto de vencer. `toSettings` (`src/admin/settings.mapper.ts`) nunca devolve tokens.
-- `src/waitlist` — fila de espera; `src/reports` — relatórios/CSV; `src/calendar` — feed iCal e Google OAuth.
-- `AppointmentEvents` (`src/appointments/appointment-events.ts`): criar/cancelar/remarcar emite eventos; fila de espera,
-  Pix e Google se registram como ouvintes. Use `AppointmentsService.cancel/confirm` (nunca `update` direto de status).
-- Multiempresa: rotas públicas leem o header `x-business-slug` (`@TenantSlug()`); o proxy do Next (`src/proxy.ts`)
-  preenche a partir do subdomínio ou do cookie do link `/n/slug`.
-- Segredos de terceiros sempre cifrados com `encryptSecret` (`src/common/crypto.ts`) e nunca devolvidos nas respostas.
-- Rate limit: `RateLimitGuard` usa Upstash (REST) se `UPSTASH_REDIS_REST_*`/`KV_REST_API_*` existirem, senão memória.
-- Google ocupado: `GoogleBusyService` se registra no `AvailabilityService` (`setExternalBusyProvider`); painel (`relaxed`) ignora.
-- Pix pago após expirar: `PaymentsService.markPaid` reativa (`AppointmentsService.reactivate`) ou estorna (`refund`).
-- `docs/VARIAVEIS.md`: passo a passo de cada variável da Vercel.
-- Integrações externas têm modo simulado sem credenciais; nos testes e2e, sobrescreva o client (`createTestApp(b => b.overrideProvider(...))`).
+## v2 modules (API)
+- `src/messaging` — WhatsApp Cloud API (`WhatsAppClient`, simulated without a token), reminders, webhook `/webhooks/whatsapp`.
+- `src/payments` — Mercado Pago Pix through the **Orders API** (`/v1/orders`, `MercadoPagoClient`), status `PENDING_PAYMENT`,
+  webhook `/webhooks/mercadopago` (type=order). On expiry/cancellation the order is cancelled on MP.
+  Each business connects its account through OAuth (`MercadoPagoOAuthService`, `MP_CLIENT_ID/SECRET`); `PaymentsService.tokenFor`
+  renews the token when close to expiring. `toSettings` (`src/admin/settings.mapper.ts`) never returns tokens.
+- `src/waitlist` — waitlist; `src/reports` — reports/CSV; `src/calendar` — iCal feed and Google OAuth.
+- `AppointmentEvents` (`src/appointments/appointment-events.ts`): create/cancel/reschedule emit events; the waitlist,
+  Pix and Google register as listeners. Use `AppointmentsService.cancel/confirm` (never update the status directly).
+- Multi-tenancy: public routes read the `x-business-slug` header (`@TenantSlug()`); the Next proxy (`src/proxy.ts`)
+  fills it from the subdomain or from the cookie set by the `/n/slug` link.
+- Third-party secrets are always encrypted with `encryptSecret` (`src/common/crypto.ts`) and never returned in responses.
+- Rate limit: `RateLimitGuard` uses Upstash (REST) if `UPSTASH_REDIS_REST_*`/`KV_REST_API_*` exist, otherwise memory.
+- Google busy times: `GoogleBusyService` registers itself in `AvailabilityService` (`setExternalBusyProvider`); the dashboard (`relaxed`) ignores it.
+- Pix paid after expiring: `PaymentsService.markPaid` reactivates (`AppointmentsService.reactivate`) or refunds (`refund`).
+- `docs/ENVIRONMENT.md`: step-by-step guide for every Vercel variable.
+- External integrations have a simulated mode without credentials; in e2e tests, override the client (`createTestApp(b => b.overrideProvider(...))`).
 
-## Convenções
-- Imports relativos com sufixo `.js` (ESM/nodenext). TypeScript estrito.
-- Datas: tudo em UTC no banco (`timestamptz`); regras no fuso do negócio (`Business.timezone`).
-  Use os helpers de `src/availability/availability.engine.ts` (`toLocalDate`, `localMinuteToInstant`, `localDayRange`).
-- O motor de disponibilidade é PURO (sem Prisma, recebe `now`). Regra nova de agenda → teste unitário nele.
-- Agendamento duplo é barrado pela exclusion constraint `Appointment_no_overlap` (migration SQL);
-  o serviço traduz o erro em 409 (`isOverlapViolation`). Não remova a migration.
-- Rotas sem prefixo. Públicas em `src/public`, painel em `src/admin` (`@AdminController` + `@Roles`).
-  PROFESSIONAL só enxerga/altera a própria agenda — sempre filtre por `user.professionalId`.
-- DTOs com class-validator + `@ApiProperty` (o web gera tipos a partir do OpenAPI; mantenha as respostas tipadas).
-- Mensagens de erro e textos em pt-BR.
-- Testes: Vitest (API compatível com Jest; padrão do Nest 12).
+## Conventions
+- Relative imports with the `.js` suffix (ESM/nodenext). Strict TypeScript.
+- Dates: everything in UTC in the database (`timestamptz`); rules in the business time zone (`Business.timezone`).
+  Use the helpers in `src/availability/availability.engine.ts` (`toLocalDate`, `localMinuteToInstant`, `localDayRange`).
+- The availability engine is PURE (no Prisma, receives `now`). A new schedule rule → a unit test on it.
+- Double booking is blocked by the `Appointment_no_overlap` exclusion constraint (SQL migration);
+  the service turns the error into a 409 (`isOverlapViolation`). Do not remove the migration.
+- Routes have no prefix. Public ones in `src/public`, dashboard in `src/admin` (`@AdminController` + `@Roles`).
+  PROFESSIONAL only sees/changes their own schedule — always filter by `user.professionalId`.
+- DTOs with class-validator + `@ApiProperty` (the web generates types from OpenAPI; keep responses typed).
+- User-facing error messages and texts are in pt-BR; code, comments and docs are in English (except the Portuguese side of each bilingual pair, e.g. `README.pt-BR.md`, `docs/PROGRESSO.md`, `docs/VARIAVEIS.md`).
+- Comments follow Better Comments tags: `// *` explanation, `// !` warning/hard constraint, `// ?` the why / workaround, `// TODO`.
+- Tests: Vitest (Jest-compatible API; the Nest 12 default).
 
 ## Git
-- Commits pequenos, mensagens em português. Atualize `docs/PROGRESSO.md` ao concluir etapas.
+- Small commits with English Conventional Commit messages (`feat: …`, `fix: …`, `docs: …`). Update `docs/PROGRESS.md` (and `docs/PROGRESSO.md`) when finishing stages.
+- READMEs and guides are bilingual: `README.md` (EN) and `README.pt-BR.md`, `docs/PROGRESS.md`/`PROGRESSO.md`, `docs/ENVIRONMENT.md`/`VARIAVEIS.md`. Keep each pair in sync.

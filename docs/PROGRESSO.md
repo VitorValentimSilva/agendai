@@ -1,5 +1,7 @@
 # Progresso do Agendaí
 
+[English](PROGRESS.md) | **Português**
+
 Arquivo vivo: o que já foi feito e o que falta. Atualizado ao fim de cada fase.
 
 ## Fase 1 — Estrutura + API ✅
