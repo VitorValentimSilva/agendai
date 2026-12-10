@@ -96,7 +96,7 @@ export function DateSlotPicker({
         ) : (
           <Calendar
             mode="single"
-            className="w-full [--cell-size:--spacing(10.5)]"
+            className="w-full [--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10.5)]"
             classNames={{ root: "w-full" }}
             selected={date ? fromIsoDate(date) : undefined}
             onSelect={(d) => d && onDateChange(toIsoDate(d))}
