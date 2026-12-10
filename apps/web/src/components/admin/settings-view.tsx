@@ -23,7 +23,12 @@ import { AutomationSettings } from "./automation-settings";
 
 const TIMEZONES = ["America/Sao_Paulo", "America/Manaus", "America/Cuiaba", "America/Belem", "America/Fortaleza", "America/Recife", "America/Bahia", "America/Rio_Branco", "America/Noronha"];
 
-const int = (min: number, max: number) => z.number({ error: "Informe um número." }).int().min(min, `Mínimo ${min}.`).max(max, `Máximo ${max}.`);
+const int = (min: number, max: number) =>
+  z
+    .number({ error: (issue) => (issue.code === "invalid_type" ? "Informe um número." : undefined) })
+    .int("Use um número inteiro.")
+    .min(min, `Mínimo ${min}.`)
+    .max(max, `Máximo ${max}.`);
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome."),
   description: z.string().max(400),

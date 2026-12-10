@@ -39,7 +39,11 @@ type Service = Schemas["AdminServiceDto"];
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome.").max(60),
   description: z.string().max(300),
-  durationMinutes: z.number({ error: "Informe a duração." }).int().min(5, "Mínimo de 5 min.").max(600),
+  durationMinutes: z
+    .number({ error: (issue) => (issue.code === "invalid_type" ? "Informe a duração." : undefined) })
+    .int("Use um número inteiro de minutos.")
+    .min(5, "Mínimo de 5 min.")
+    .max(600, "Máximo de 600 min."),
   price: z.string().regex(/^\d{1,5}([.,]\d{1,2})?$/, "Valor inválido (ex.: 55,00)."),
   active: z.boolean(),
   professionalIds: z.array(z.string()),
