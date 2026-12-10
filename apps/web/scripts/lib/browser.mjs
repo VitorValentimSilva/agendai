@@ -1,4 +1,4 @@
-// Utilitários compartilhados pelos scripts de prints e E2E (puppeteer-core + Chrome local).
+// * Helpers shared by the screenshot and E2E scripts (puppeteer-core + local Chrome).
 import puppeteer from "puppeteer-core";
 
 export const WEB_URL = (process.env.WEB_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -27,7 +27,7 @@ export async function newPage(browser, { width, height = 900, scale = 1 }) {
 
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Clica no primeiro elemento `selector` (habilitado) cujo texto contém `text`. */
+/** Clicks the first (enabled) `selector` element whose text contains `text`. */
 export async function clickText(page, selector, text, timeout = 15_000) {
   await page.waitForFunction(
     (s, t) => [...document.querySelectorAll(s)].some((e) => e.textContent?.includes(t) && !e.disabled),
@@ -47,7 +47,7 @@ export async function settle(page, ms = 600) {
   await wait(ms);
 }
 
-/** Avança o fluxo de agendamento até a etapa pedida (1..5). */
+/** Moves the booking flow forward to the given step (1..5). */
 export async function bookingUntil(page, step, customer = { name: "Marina Testes", whatsapp: "19987654321" }) {
   await page.goto(`${WEB_URL}/agendar`, { waitUntil: "networkidle0" });
   if (step === 1) return;

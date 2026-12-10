@@ -2,7 +2,7 @@ function stamp(iso: string): string {
   return new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
-/** Link "Adicionar ao Google Agenda" (template de evento). */
+/** "Add to Google Calendar" link (event template). */
 export function googleCalendarUrl(params: {
   title: string;
   start: string;

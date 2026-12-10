@@ -24,7 +24,7 @@ interface WebhookBody {
   }>;
 }
 
-/** Valida X-Hub-Signature-256 = sha256=HMAC(app secret, corpo bruto). */
+/** Validates X-Hub-Signature-256 = sha256=HMAC(app secret, raw body). */
 export function validMetaSignature(rawBody: Buffer | undefined, header: string | undefined, secret: string): boolean {
   if (!rawBody || !header?.startsWith('sha256=')) return false;
   const expected = `sha256=${createHmac('sha256', secret).update(rawBody).digest('hex')}`;
@@ -36,7 +36,7 @@ export function validMetaSignature(rawBody: Buffer | undefined, header: string |
 export class WhatsAppWebhookController {
   constructor(private readonly messaging: MessagingService) {}
 
-  /** Verificação do webhook pela Meta (hub.challenge). */
+  /** Webhook verification by Meta (hub.challenge). */
   @Get()
   verify(
     @Query('hub.mode') mode?: string,
@@ -49,7 +49,7 @@ export class WhatsAppWebhookController {
     throw new ForbiddenException();
   }
 
-  /** Mensagens recebidas (respostas dos clientes). */
+  /** Incoming messages (customer replies). */
   @Post()
   @HttpCode(200)
   async receive(@Req() req: RawBodyRequest<Request>, @Headers('x-hub-signature-256') signature?: string) {
@@ -72,7 +72,7 @@ export class WhatsAppWebhookController {
         }
       }
     }
-    // A Meta só precisa de 200; o resumo ajuda a depurar.
+    // * Meta only needs a 200; the summary helps debugging.
     return { received: true, handled };
   }
 }

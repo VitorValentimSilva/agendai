@@ -49,7 +49,7 @@ describe('Fluxo de agendamento (e2e)', () => {
   it('agendar → aparece no painel → cliente cancela pelo link', async () => {
     const slot = await findFreeSlot(ctx, serviceId, 'any');
 
-    // 1) Cliente agenda com "qualquer profissional"
+    // * 1) Customer books with "any professional"
     const created = await ctx
       .http()
       .post('/appointments')
@@ -68,7 +68,7 @@ describe('Fluxo de agendamento (e2e)', () => {
     expect(slot.professionalIds).toContain(created.body.professional.id);
     const token: string = created.body.manageToken;
 
-    // O horário deixa de ser oferecido para aquele profissional
+    // * The slot is no longer offered for that professional
     const after = await ctx
       .http()
       .get('/availability')
@@ -76,19 +76,19 @@ describe('Fluxo de agendamento (e2e)', () => {
       .expect(200);
     expect(after.body.slots.map((s: { start: string }) => s.start)).not.toContain(slot.start);
 
-    // 2) Dono vê na agenda do painel
+    // * 2) Owner sees it in the dashboard schedule
     const cookie = await login(ctx, 'demo@agendai.app');
     const agenda = await ctx.http().get('/admin/appointments').query({ from: slot.date, to: slot.date }).set('Cookie', cookie).expect(200);
     const found = agenda.body.appointments.find((a: { code: string }) => a.code === created.body.code);
     expect(found).toMatchObject({ status: 'SCHEDULED', source: 'ONLINE', customer: { name: 'Cliente E2E', whatsapp: '5519988887777' } });
 
-    // .ics
+    // * .ics
     const ics = await ctx.http().get(`/appointments/manage/${token}/ics`).expect(200);
     expect(ics.headers['content-type']).toContain('text/calendar');
     expect(ics.text).toContain('BEGIN:VEVENT');
     expect(ics.text).toContain(created.body.code);
 
-    // 3) Cliente consulta e cancela pelo link
+    // * 3) Customer looks it up and cancels through the link
     const view = await ctx.http().get(`/appointments/manage/${token}`).expect(200);
     expect(view.body.code).toBe(created.body.code);
     expect(view.body).not.toHaveProperty('manageToken');
@@ -97,7 +97,7 @@ describe('Fluxo de agendamento (e2e)', () => {
     expect(canceled.body.status).toBe('CANCELED');
     expect(canceled.body.manage.canChange).toBe(false);
 
-    // Painel reflete o cancelamento e o horário volta a ficar livre
+    // * The dashboard reflects the cancellation and the slot is free again
     const agenda2 = await ctx.http().get('/admin/appointments').query({ from: slot.date, to: slot.date }).set('Cookie', cookie).expect(200);
     expect(agenda2.body.appointments.find((a: { code: string }) => a.code === created.body.code).status).toBe('CANCELED');
     const free = await ctx
@@ -107,7 +107,7 @@ describe('Fluxo de agendamento (e2e)', () => {
       .expect(200);
     expect(free.body.slots.map((s: { start: string }) => s.start)).toContain(slot.start);
 
-    // Não dá para cancelar duas vezes
+    // * It cannot be cancelled twice
     await ctx.http().post(`/appointments/manage/${token}/cancel`).expect(422);
   });
 
@@ -152,7 +152,7 @@ describe('Fluxo de agendamento (e2e)', () => {
 
   it('"qualquer profissional" escolhe o livre com menos agendamentos no dia', async () => {
     const slot = await findFreeSlot(ctx, serviceId, 'any');
-    // Recalcula as contagens do dia para os candidatos
+    // * Recomputes the day's counts for the candidates
     const startOfDay = new Date(`${slot.date}T03:00:00.000Z`);
     const endOfDay = new Date(startOfDay.getTime() + 86_400_000);
     const counts = await Promise.all(

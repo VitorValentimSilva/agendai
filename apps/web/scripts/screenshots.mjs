@@ -1,7 +1,7 @@
-// Gera os prints do README em docs/screenshots (375px e 1440px).
-// Requer API + web rodando. Uso: CHROME_PATH=/usr/bin/google-chrome npm run screenshots
-// Com API_URL e CRON_SECRET definidos, reseta os dados da demo antes (prints sempre iguais).
-// Com PUBLIC_WEB_URL, o link de agendamento do dashboard aparece com o domínio da demo publicada.
+// * Generates the README screenshots in docs/screenshots (375px and 1440px).
+// * Requires the API + web running. Usage: CHROME_PATH=/usr/bin/google-chrome npm run screenshots
+// * With API_URL and CRON_SECRET set, resets the demo data first (screenshots always match).
+// * With PUBLIC_WEB_URL, the dashboard booking link shows the published demo domain.
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { bookingUntil, clickText, launch, login, newPage, settle, WEB_URL } from "./lib/browser.mjs";
@@ -22,7 +22,7 @@ const VIEWPORTS = [
   { name: "desktop", width: 1440, scale: 1 },
 ];
 
-/** Print da página inteira aumentando o viewport (evita artefatos de elementos sticky). */
+/** Full-page screenshot by growing the viewport (avoids artifacts from sticky elements). */
 async function shot(page, file, { full = true } = {}) {
   const vp = page.viewport();
   if (full) {
@@ -36,8 +36,8 @@ async function shot(page, file, { full = true } = {}) {
 }
 
 /**
- * Rodando local, o card "Seu link de agendamento" mostraria http://localhost:3000.
- * Com PUBLIC_WEB_URL (ex.: https://agendai-glev.vercel.app), o print mostra o link como fica na demo publicada.
+ * Running locally, the "Seu link de agendamento" card would show http://localhost:3000.
+ * With PUBLIC_WEB_URL (e.g. https://agendai-glev.vercel.app), the screenshot shows the link as in the published demo.
  */
 const PUBLIC_WEB_URL = process.env.PUBLIC_WEB_URL?.replace(/\/$/, "");
 async function showPublicLink(page) {
@@ -98,7 +98,7 @@ try {
       await shot(page, `${name}${suffix}`);
     }
 
-    // Pix: ativa o sinal, agenda e mostra a tela de pagamento (modo simulado)
+    // * Pix: turns on the deposit, books and shows the payment screen (simulated mode)
     await page.evaluate(() =>
       fetch("/api/admin/business", {
         method: "PATCH",
@@ -121,7 +121,7 @@ try {
       }),
     );
 
-    // Cadastro self-service
+    // * Self-service sign-up
     await page.deleteCookie(...(await page.cookies()));
     await page.goto(`${WEB_URL}/cadastro`, { waitUntil: "networkidle0" });
     await settle(page);

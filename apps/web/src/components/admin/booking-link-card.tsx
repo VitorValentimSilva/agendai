@@ -9,7 +9,7 @@ import { bookingLink } from "@/lib/tenant";
 
 const subscribe = () => () => undefined;
 
-/** Link público de agendamento do negócio (subdomínio ou /n/slug). */
+/** The business's public booking link (subdomain or /n/slug). */
 export function BookingLinkCard({ slug }: { slug: string }) {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const link = origin ? bookingLink(slug, origin) : "";

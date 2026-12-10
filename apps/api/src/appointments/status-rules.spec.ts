@@ -45,7 +45,7 @@ describe('checkCustomerChange (política de cancelamento)', () => {
   });
 
   it('bloqueia depois do prazo', () => {
-    const startsSoon = new Date('2026-11-03T16:30:00Z'); // 1h30 depois de "agora"
+    const startsSoon = new Date('2026-11-03T16:30:00Z'); // * 1h30 after "now"
     expect(checkCustomerChange({ status: 'CONFIRMED', startsAt: startsSoon }, 2, now).ok).toBe(false);
   });
 

@@ -11,7 +11,7 @@ import {
 
 const SP = 'America/Sao_Paulo';
 const rules: SlotRules = { timezone: SP, slotIntervalMinutes: 30, minAdvanceMinutes: 0, maxAdvanceDays: 30 };
-// 2026-11-03 é uma terça-feira (weekday 2). "Agora" = segunda 02/11 08:00 em São Paulo (11:00 UTC).
+// * 2026-11-03 is a Tuesday (weekday 2). "Now" = Monday 11/02 08:00 in São Paulo (11:00 UTC).
 const NOW = new Date('2026-11-02T11:00:00.000Z');
 const TUESDAY = parseLocalDate('2026-11-03');
 
@@ -48,7 +48,7 @@ describe('computeProfessionalSlots', () => {
 
   it('não oferece serviço que não cabe no fim do expediente', () => {
     const slots = computeProfessionalSlots({ date: TUESDAY, rules, durationMinutes: 75, schedule: schedule(), now: NOW });
-    // 75 min: último início possível 10:45 -> com intervalo de 30, 10:30 é o último.
+    // * 75 min: last possible start 10:45 -> with a 30-minute interval, 10:30 is the last one.
     expect(slots.map((x) => hhmm(x.start)).at(-1)).toBe('10:30');
     for (const slot of slots) {
       expect(slot.end.getTime()).toBeLessThanOrEqual(localMinuteToInstant(TUESDAY, 12 * 60, SP).getTime());
@@ -63,9 +63,9 @@ describe('computeProfessionalSlots', () => {
   it('remove horários que colidem com bloqueios e agendamentos', () => {
     const s = schedule({
       busy: [
-        // agendamento 09:30-10:00
+        // * appointment 09:30-10:00
         { start: localMinuteToInstant(TUESDAY, 9 * 60 + 30, SP), end: localMinuteToInstant(TUESDAY, 10 * 60, SP) },
-        // bloqueio 11:00-12:00
+        // * time off 11:00-12:00
         { start: localMinuteToInstant(TUESDAY, 11 * 60, SP), end: localMinuteToInstant(TUESDAY, 12 * 60, SP) },
       ],
     });
@@ -82,7 +82,7 @@ describe('computeProfessionalSlots', () => {
   });
 
   it('aplica a antecedência mínima e esconde horários passados', () => {
-    // Agora: terça 09:40 em SP. Antecedência 60 min -> primeiro horário 10:40 => 11:00
+    // * Now: Tuesday 09:40 in SP. 60 min notice -> first time 10:40 => 11:00
     const now = localMinuteToInstant(TUESDAY, 9 * 60 + 40, SP);
     const withAdvance = computeProfessionalSlots({
       date: TUESDAY,
@@ -99,13 +99,13 @@ describe('computeProfessionalSlots', () => {
 
   it('não permite datas passadas nem além do limite de dias à frente', () => {
     const args = { rules: { ...rules, maxAdvanceDays: 7 }, durationMinutes: 30, schedule: schedule(), now: NOW };
-    expect(computeProfessionalSlots({ ...args, date: parseLocalDate('2026-10-27') })).toEqual([]); // terça passada
-    expect(computeProfessionalSlots({ ...args, date: parseLocalDate('2026-11-03') })).not.toEqual([]); // amanhã
+    expect(computeProfessionalSlots({ ...args, date: parseLocalDate('2026-10-27') })).toEqual([]); // * last Tuesday
+    expect(computeProfessionalSlots({ ...args, date: parseLocalDate('2026-11-03') })).not.toEqual([]); // * tomorrow
   });
 
   it('respeita exatamente o limite de dias à frente', () => {
     const args = { durationMinutes: 30, schedule: schedule(), now: NOW };
-    // 02/11 -> 10/11 = 8 dias
+    // * 11/02 -> 11/10 = 8 days
     expect(computeProfessionalSlots({ ...args, rules: { ...rules, maxAdvanceDays: 7 }, date: parseLocalDate('2026-11-10') })).toEqual([]);
     expect(
       computeProfessionalSlots({ ...args, rules: { ...rules, maxAdvanceDays: 8 }, date: parseLocalDate('2026-11-10') }),
@@ -125,7 +125,7 @@ describe('computeProfessionalSlots', () => {
       schedule: schedule(),
       now: new Date('2026-11-01T00:00:00Z'),
     });
-    // 09:00 em Tóquio (UTC+9) = 00:00 UTC do mesmo dia
+    // * 09:00 in Tokyo (UTC+9) = 00:00 UTC on the same day
     expect(tokyo[0]!.start.toISOString()).toBe('2026-11-03T00:00:00.000Z');
   });
 
@@ -133,16 +133,16 @@ describe('computeProfessionalSlots', () => {
     const night = schedule({ workingHours: [{ weekday: 2, startMinute: 20 * 60, endMinute: 24 * 60 }] });
     const slots = computeProfessionalSlots({ date: TUESDAY, rules, durationMinutes: 60, schedule: night, now: NOW });
     expect(slots.map((x) => hhmm(x.start))).toEqual(['20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00']);
-    // 21:00 em SP (UTC-3) = 00:00 UTC de quarta
+    // * 21:00 in SP (UTC-3) = 00:00 UTC on Wednesday
     expect(slots[2]!.start.toISOString()).toBe('2026-11-04T00:00:00.000Z');
-    // E todos continuam pertencendo à terça local
+    // * And they all still belong to the local Tuesday
     for (const slot of slots) expect(toLocalDate(slot.start, SP)).toEqual(TUESDAY);
-    // O último termina exatamente à meia-noite local
+    // * The last one ends exactly at local midnight
     expect(slots.at(-1)!.end.toISOString()).toBe('2026-11-04T03:00:00.000Z');
   });
 
   it('o "hoje" é calculado no fuso do negócio, não em UTC', () => {
-    // 23:30 de segunda em SP = 02:30 UTC de terça. Terça ainda é "amanhã" localmente -> permitido.
+    // * 23:30 on Monday in SP = 02:30 UTC on Tuesday. Tuesday is still "tomorrow" locally -> allowed.
     const now = new Date('2026-11-03T02:30:00Z');
     const slots = computeProfessionalSlots({
       date: TUESDAY,
@@ -152,7 +152,7 @@ describe('computeProfessionalSlots', () => {
       now,
     });
     expect(slots.length).toBeGreaterThan(0);
-    // Segunda (hoje local) continua válida, mesmo já sendo terça em UTC
+    // * Monday (local today) is still valid, even though it is already Tuesday in UTC
     const monday = parseLocalDate('2026-11-02');
     const mondaySchedule = schedule({ workingHours: [{ weekday: 1, startMinute: 23 * 60 + 30, endMinute: 24 * 60 }] });
     const r = computeProfessionalSlots({
@@ -160,7 +160,7 @@ describe('computeProfessionalSlots', () => {
       rules,
       durationMinutes: 30,
       schedule: mondaySchedule,
-      now: new Date('2026-11-03T02:00:00Z'), // 23:00 de segunda em SP
+      now: new Date('2026-11-03T02:00:00Z'), // * 23:00 on Monday in SP
     });
     expect(r.map((x) => hhmm(x.start))).toEqual(['23:30']);
   });

@@ -9,8 +9,8 @@ export class BusinessService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Negócio servido pelas rotas públicas. Com `slug` (subdomínio ou /n/slug), busca esse negócio;
-   * sem slug, usa o negócio padrão da instalação (BUSINESS_SLUG ou o primeiro cadastrado).
+   * Business served by the public routes. With a `slug` (subdomain or /n/slug), it looks up that business;
+   * without one, it uses the installation's default business (BUSINESS_SLUG or the first one created).
    */
   async getPublicBusiness(slug?: string): Promise<Business> {
     if (slug) {
@@ -39,7 +39,7 @@ export class BusinessService {
     };
   }
 
-  /** Horário de funcionamento por dia da semana: união dos expedientes dos profissionais ativos. */
+  /** Opening hours per weekday: union of the active professionals' working hours. */
   async openingHours(businessId: string): Promise<Array<{ weekday: number; intervals: Array<{ start: number; end: number }> }>> {
     const rows = await this.prisma.workingHours.findMany({
       where: { professional: { businessId, active: true } },

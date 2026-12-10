@@ -12,7 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { formatLocalDate } from "@/lib/format";
 import { isValidPhone, maskPhone } from "@/lib/phone";
 
-/** Entrar na fila de espera de um dia sem vagas. */
+/** Join the waitlist for a fully booked day. */
 export function WaitlistDialog({ serviceId, professionalId, date }: { serviceId: string; professionalId: string; date: string }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");

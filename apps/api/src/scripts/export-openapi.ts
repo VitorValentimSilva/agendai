@@ -1,4 +1,4 @@
-/** Gera `openapi.json` sem subir o servidor (não precisa de banco). */
+/** Generates `openapi.json` without starting the server (no database needed). */
 import 'reflect-metadata';
 import { writeFileSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';

@@ -38,9 +38,9 @@ export class InternalController {
   }
 
   /**
-   * Cron: expira Pix vencidos e envia os lembretes de WhatsApp devidos (todos os negócios).
-   * Chamado a cada 15 min por um agendador externo (cron-job.org) e 1x/dia pelo Cron da Vercel (Hobby).
-   * Idempotente: cada lembrete é reservado antes do envio, então chamadas sobrepostas não duplicam.
+   * Cron: expires overdue Pix charges and sends the due WhatsApp reminders (all businesses).
+   * Called every 15 min by an external scheduler (cron-job.org) and once a day by Vercel Cron (Hobby).
+   * Idempotent: each reminder is claimed before sending, so overlapping calls do not duplicate it.
    */
   private async runReminders(authorization?: string): Promise<ReminderRunDto> {
     this.authorize(authorization);
@@ -78,7 +78,7 @@ export class InternalController {
     return this.reset(authorization);
   }
 
-  /** Cron da Vercel faz GET com o CRON_SECRET no header Authorization. */
+  /** Vercel Cron sends a GET with CRON_SECRET in the Authorization header. */
   @Get('reset-demo')
   @ApiOperation({ summary: 'Mesmo que o POST — usado pelo Cron da Vercel' })
   @ApiOkResponse({ type: ResetDemoResultDto })

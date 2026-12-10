@@ -18,7 +18,7 @@ import { MessagingService } from '../messaging/messaging.service.js';
 import { firstName, waitlistText } from '../messaging/messages.js';
 import type { JoinWaitlistDto, WaitlistEntryPublicDto } from './waitlist.dto.js';
 
-/** Limite de avisos por horário liberado (quem agendar primeiro leva). */
+/** Limit of notices per freed slot (whoever books first gets it). */
 const MAX_NOTIFY_PER_EVENT = 15;
 
 @Injectable()
@@ -79,7 +79,7 @@ export class WaitlistService implements OnModuleInit {
     if (!business) return;
     const date = formatLocalDate(toLocalDate(a.startsAt, business.timezone));
     if (event === 'created') {
-      // O cliente da fila conseguiu agendar: sai da fila daquele dia/serviço
+      // * The waitlisted customer managed to book: leave the waitlist for that day/service
       await this.prisma.waitlistEntry.updateMany({
         where: { customerId: a.customerId, serviceId: a.serviceId, date, status: { in: ['ACTIVE', 'NOTIFIED'] } },
         data: { status: 'BOOKED' },
@@ -89,7 +89,7 @@ export class WaitlistService implements OnModuleInit {
     if ((event === 'canceled' || event === 'slot-freed') && a.startsAt > new Date()) await this.notifyFreed(business, date);
   }
 
-  /** Um horário foi liberado em `date`: avisa quem está na fila e agora tem vaga. */
+  /** A slot was freed on `date`: notifies whoever is on the waitlist and now has an opening. */
   async notifyFreed(business: Business, date: string): Promise<number> {
     const entries = await this.prisma.waitlistEntry.findMany({
       where: { businessId: business.id, date, status: 'ACTIVE' },
@@ -105,7 +105,7 @@ export class WaitlistService implements OnModuleInit {
         localDate,
       );
       if (slots.length === 0) continue;
-      // Reserva o aviso: dois horários liberados ao mesmo tempo não podem avisar a mesma pessoa duas vezes.
+      // ! Claim the notice: two slots freed at the same time must not notify the same person twice.
       const claimed = await this.prisma.waitlistEntry.updateMany({
         where: { id: entry.id, status: 'ACTIVE' },
         data: { status: 'NOTIFIED', notifiedAt: new Date() },

@@ -25,7 +25,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        {/* reducedMotion="user": respeita "reduzir movimento" do sistema */}
+        {/* * reducedMotion="user": respects the system "reduce motion" setting */}
         <MotionConfig reducedMotion="user">
           <TooltipProvider>
             {children}

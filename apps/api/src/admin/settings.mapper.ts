@@ -1,7 +1,7 @@
 import type { Business } from '@prisma/client';
 import type { BusinessSettingsDto } from './admin.dto.js';
 
-/** Nunca devolve tokens do Mercado Pago (nem cifrados) — só se existem e como foram conectados. */
+/** Never returns Mercado Pago tokens (not even encrypted) — only whether they exist and how they were connected. */
 export function toSettings(b: Business): BusinessSettingsDto {
   const {
     createdAt: _c,

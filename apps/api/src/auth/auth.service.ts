@@ -10,7 +10,7 @@ import { normalizeWhatsapp } from '../common/phone.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import { DEFAULT_WORKING_HOURS, SEGMENT_TEMPLATES } from '../business/templates.js';
 
-// Hash fixo usado quando o e-mail não existe, para o tempo de resposta não revelar contas válidas.
+// ! Fixed hash used when the e-mail does not exist, so the response time does not reveal valid accounts.
 const DUMMY_HASH = '$2b$10$uJLseLxIbt6gxIrerZ6cUOWFkTZLlsRkpoiatfJNMGOqIEDSNbk2K';
 
 @Injectable()
@@ -69,7 +69,7 @@ export class AuthService {
             tx.service.create({ data: { ...svc, businessId: business.id, sortOrder: index } }),
           ),
         );
-        // O dono também atende (pode desativar depois em Profissionais)
+        // * The owner also takes appointments (can be turned off later in Professionals)
         const professional = await tx.professional.create({
           data: {
             businessId: business.id,
@@ -100,7 +100,7 @@ export class AuthService {
     return { token, me: this.toMe(user) };
   }
 
-  /** Motivo pelo qual o slug não pode ser usado (ou null se estiver livre). */
+  /** Why the slug cannot be used (or null if it is available). */
   async slugProblem(raw: string): Promise<string | null> {
     const slug = normalizeSlug(raw);
     if (!slug) return 'Use de 1 a 40 caracteres: letras minúsculas, números e hífen.';

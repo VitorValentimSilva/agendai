@@ -21,7 +21,7 @@ describe('Lembretes e confirmação por WhatsApp (e2e, modo simulado)', () => {
   beforeAll(async () => {
     ctx = await createTestApp();
     owner = await login(ctx, 'demo@agendai.app');
-    // Janela grande para o teste não depender da hora em que roda
+    // * Wide window so the test does not depend on the time it runs
     await ctx.prisma.business.update({ where: { slug: 'navalha-de-ouro' }, data: { reminderHoursBefore: 72 } });
     serviceId = (await ctx.http().get('/services').expect(200)).body[0].id;
   });
@@ -42,7 +42,7 @@ describe('Lembretes e confirmação por WhatsApp (e2e, modo simulado)', () => {
     expect(log).toMatchObject({ provider: 'SIMULATED', status: 'sent', direction: 'OUT' });
     expect(log.body).toContain('Responda *1*');
 
-    // Agendador externo (cron-job.org) pode chamar via POST a cada 15 min: não duplica
+    // * An external scheduler (cron-job.org) can call via POST every 15 min: no duplicates
     const second = await ctx.http().post('/internal/send-reminders').set(CRON).expect(200);
     expect(second.body).toMatchObject({ sent: 0, failed: 0, expired: 0 });
   });
@@ -76,7 +76,7 @@ describe('Lembretes e confirmação por WhatsApp (e2e, modo simulado)', () => {
     const a = await book('Cancela Teste', '(19) 97777-3333');
     await ctx.http().post(`/admin/appointments/${a.id}/remind`).set('Cookie', owner).expect(200);
 
-    // O WhatsApp entrega o número sem o nono dígito: precisa encontrar mesmo assim
+    // * WhatsApp delivers the number without the ninth digit: it must still be found
     const from = a.customer.whatsapp.replace(/^55(\d{2})9/, '55$1');
     const body = JSON.stringify({
       entry: [{ changes: [{ value: { messages: [{ id: 'wamid.1', from, type: 'text', text: { body: '2' } }] } }] }],

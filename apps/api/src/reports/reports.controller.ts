@@ -66,7 +66,7 @@ export class ReportsController {
     private readonly businesses: BusinessService,
   ) {}
 
-  /** Filtro do período (no fuso do negócio) e do escopo do usuário. */
+  /** Period filter (in the business time zone) and the user's scope. */
   private async where(user: SessionUser, q: ReportQueryDto): Promise<{ where: Prisma.AppointmentWhereInput; timezone: string }> {
     const business = await this.businesses.getById(user.businessId);
     const from = parseDateParam(q.from, 'from');

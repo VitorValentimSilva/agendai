@@ -39,7 +39,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 type Professional = Schemas["AdminProfessionalDto"];
 type TimeOff = Schemas["TimeOffDto"];
 
-const PX_PER_MIN = 1.25; // 75px por hora
+const PX_PER_MIN = 1.25; // * 75px per hour
 const ALL = "all";
 
 interface Column {
@@ -67,7 +67,7 @@ export function AgendaView() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
 
-  // Retorno do OAuth do Google (?google=ok|erro)
+  // * Google OAuth callback (?google=ok|erro)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const result = params.get("google");
@@ -79,7 +79,7 @@ export function AgendaView() {
 
   const activePros = (professionals.data ?? []).filter((p) => p.active);
   const ownId = me.data?.professionalId ?? undefined;
-  // Semana precisa de um profissional (evita sobreposição de blocos)
+  // ? The week view needs a single professional (avoids overlapping blocks)
   const effectiveFilter = isPro ? ownId : view === "week" && filter === ALL ? activePros[0]?.id : filter === ALL ? undefined : filter;
 
   const from = view === "day" ? date : startOfWeekIso(date);
@@ -105,7 +105,7 @@ export function AgendaView() {
     });
   })();
 
-  // Faixa de horas exibida: do primeiro início ao último fim de expediente (padrão 08–21)
+  // * Hour range shown: from the first start to the last end of working hours (default 08–21)
   const [gridStart, gridEnd] = (() => {
     const hours = columns.flatMap((c) => c.professional?.workingHours ?? []);
     if (!hours.length) return [8 * 60, 21 * 60];
@@ -215,7 +215,7 @@ export function AgendaView() {
         <div className="overflow-hidden rounded-2xl border bg-card">
           <div className="overflow-x-auto">
             <div className="min-w-fit" style={{ minWidth: columns.length * (view === "day" ? 180 : 130) + 56 }}>
-              {/* Cabeçalho das colunas */}
+              {/* * Column headers */}
               <div className="sticky top-0 z-20 flex border-b bg-card">
                 <div className="w-14 shrink-0" />
                 {columns.map((c) => {
@@ -231,7 +231,7 @@ export function AgendaView() {
                 })}
               </div>
 
-              {/* Grade */}
+              {/* * Grid */}
               <div className="relative flex" style={{ height }}>
                 <div className="relative w-14 shrink-0">
                   {Array.from({ length: (gridEnd - gridStart) / 60 + 1 }, (_, i) => (
@@ -332,7 +332,7 @@ function DayColumn({
 
   return (
     <div className="relative flex-1 border-l">
-      {/* Fora do expediente */}
+      {/* * Outside working hours */}
       <div className="absolute inset-0 bg-muted/40 bg-[repeating-linear-gradient(135deg,transparent,transparent_6px,var(--border)_6px,var(--border)_7px)]" />
       {working.map((w, i) => (
         <div
@@ -341,13 +341,13 @@ function DayColumn({
           style={{ top: top(Math.max(w.startMinute, gridStart)), height: (Math.min(w.endMinute, gridEnd) - Math.max(w.startMinute, gridStart)) * PX_PER_MIN }}
         />
       ))}
-      {/* Linhas de hora */}
+      {/* * Hour lines */}
       {Array.from({ length: (gridEnd - gridStart) / 60 }, (_, i) => (
         <div key={i} className="absolute inset-x-0 border-t border-border/60" style={{ top: i * 60 * PX_PER_MIN }}>
           <div className="absolute inset-x-0 top-[37.5px] border-t border-dashed border-border/30" />
         </div>
       ))}
-      {/* Bloqueios */}
+      {/* * Time off */}
       {timeOffs.map((t) => (
         <div
           key={t.id}
@@ -357,7 +357,7 @@ function DayColumn({
           <span className="line-clamp-2">🔒 {t.reason ?? (t.business ? "Fechado" : "Bloqueado")}</span>
         </div>
       ))}
-      {/* Agendamentos */}
+      {/* * Appointments */}
       {appointments.map((a) => {
         const start = minutesInTz(a.startsAt, timezone);
         const end = start + (new Date(a.endsAt).getTime() - new Date(a.startsAt).getTime()) / 60_000;
@@ -381,7 +381,7 @@ function DayColumn({
           </button>
         );
       })}
-      {/* Agora */}
+      {/* * Now */}
       {nowMinute !== null && nowMinute >= gridStart && nowMinute <= gridEnd && (
         <div className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: top(nowMinute) }} aria-hidden>
           <span className="-ml-1 size-2 rounded-full bg-destructive" />

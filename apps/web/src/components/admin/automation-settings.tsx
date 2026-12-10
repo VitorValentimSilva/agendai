@@ -17,7 +17,7 @@ import { api, unwrap, type Schemas } from "@/lib/api/client";
 type Settings = Schemas["BusinessSettingsDto"];
 type Body = Schemas["UpdateBusinessDto"];
 
-/** Lembretes por WhatsApp e cobrança Pix. */
+/** WhatsApp reminders and Pix charging. */
 export function AutomationSettings({ initial }: { initial: Settings }) {
   const invalidate = useInvalidateAdmin();
   const integrations = useIntegrations();
@@ -55,7 +55,7 @@ export function AutomationSettings({ initial }: { initial: Settings }) {
     onError: (e) => toast.error("Não foi possível desconectar", { description: e.message }),
   });
 
-  // Retorno do OAuth do Mercado Pago (?mercadopago=ok|erro)
+  // * Mercado Pago OAuth callback (?mercadopago=ok|erro)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const result = params.get("mercadopago");

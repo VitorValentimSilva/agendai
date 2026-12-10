@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAdminProfessionals, useIntegrations, useInvalidateAdmin } from "@/hooks/use-admin";
 import { api, unwrap } from "@/lib/api/client";
 
-/** Feed iCal (qualquer app de agenda) + Google Calendar (sincronização em tempo real). */
+/** iCal feed (any calendar app) + Google Calendar (real-time sync). */
 export function CalendarSyncPanel({ professionalId }: { professionalId: string }) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateAdmin();

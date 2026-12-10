@@ -26,14 +26,14 @@ export class DashboardService {
     const today = toLocalDate(now, tz);
     const scope = {
       businessId: business.id,
-      // PROFESSIONAL sem profissional vinculado não vê nada (nunca a agenda de todos)
+      // ! A PROFESSIONAL with no linked professional sees nothing (never everyone's schedule)
       ...(user.role === 'PROFESSIONAL' ? { professionalId: user.professionalId ?? '__none__' } : {}),
     };
 
     const monthStart: LocalDate = { ...today, day: 1 };
     const nextMonthStart: LocalDate =
       today.month === 12 ? { year: today.year + 1, month: 1, day: 1 } : { year: today.year, month: today.month + 1, day: 1 };
-    const weekStart = addCalendarDays(today, -((weekdayOf(today) + 6) % 7)); // segunda-feira
+    const weekStart = addCalendarDays(today, -((weekdayOf(today) + 6) % 7)); // * Monday
     const weekEnd = addCalendarDays(weekStart, 7);
     const seriesStart = addCalendarDays(today, -29);
 
@@ -61,7 +61,7 @@ export class DashboardService {
       .reduce((s, r) => s + r.priceCents, 0);
     const realizedRevenueMonthCents = monthRows.filter((r) => r.status === 'COMPLETED').reduce((s, r) => s + r.priceCents, 0);
 
-    // Taxas: últimos 30 dias até agora
+    // * Rates: last 30 days up to now
     const last30 = rows.filter((r) => within(r.startsAt, seriesStart, tomorrow) && r.startsAt <= now);
     const canceled = last30.filter((r) => r.status === 'CANCELED').length;
     const noShows = last30.filter((r) => r.status === 'NO_SHOW').length;

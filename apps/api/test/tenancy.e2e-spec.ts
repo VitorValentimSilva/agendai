@@ -46,14 +46,14 @@ describe('Multiempresa, cadastro self-service e segurança (e2e)', () => {
     const me = await ctx.http().get('/auth/me').set('Cookie', cookie!).expect(200);
     expect(me.body.businessTimezone).toBe('America/Sao_Paulo');
 
-    // O painel do novo negócio só enxerga os próprios dados
+    // * The new business's dashboard only sees its own data
     const services = await ctx.http().get('/admin/services').set('Cookie', cookie!).expect(200);
     expect(services.body.map((s: { name: string }) => s.name)).toEqual(['Sessão', 'Avaliação']);
     const pros = await ctx.http().get('/admin/professionals').set('Cookie', cookie!).expect(200);
     expect(pros.body).toHaveLength(1);
     expect(pros.body[0].name).toBe('Ana Dona');
 
-    // Slug e e-mail não podem ser reutilizados
+    // * Slug and e-mail cannot be reused
     await ctx.http().post('/auth/signup').send(SIGNUP).expect(409);
     await ctx.http().post('/auth/signup').send({ ...SIGNUP, slug: 'outro-slug' }).expect(409);
     await ctx.http().post('/auth/signup').send({ ...SIGNUP, slug: 'api', email: 'x@y.example' }).expect(409);
@@ -65,7 +65,7 @@ describe('Multiempresa, cadastro self-service e segurança (e2e)', () => {
     const fallback = await ctx.http().get('/business').expect(200);
     expect(fallback.body.name).toBe('Barbearia Navalha de Ouro');
     await ctx.http().get('/business').set('x-business-slug', 'nao-existe').expect(404);
-    // Slug malformado é ignorado (cai no padrão), nunca vai para a consulta
+    // * A malformed slug is ignored (falls back to the default) and never reaches the query
     await ctx.http().get('/business').set('x-business-slug', "'; drop table--").expect(200);
 
     const services = await ctx.http().get('/services').set('x-business-slug', 'studio-teste').expect(200);

@@ -15,7 +15,7 @@ import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "./page-header";
 
-/** Formatação do WhatsApp: *negrito* vira <strong> (sem HTML vindo do texto). */
+/** WhatsApp formatting: *bold* becomes <strong> (no HTML coming from the text). */
 function renderWhatsapp(text: string) {
   return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
     /^\*[^*\n]+\*$/.test(part) ? <strong key={i}>{part.slice(1, -1)}</strong> : part,

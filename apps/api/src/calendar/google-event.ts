@@ -2,7 +2,7 @@ import type { AppointmentWithRelations } from '../appointments/appointment.mappe
 import type { GoogleEventBody } from './google.client.js';
 import { STATUS_LABELS } from '../appointments/status-rules.js';
 
-/** Evento do Google Calendar a partir do agendamento (função pura, testada). */
+/** Google Calendar event built from the appointment (pure, tested function). */
 export function googleEventFor(
   a: AppointmentWithRelations,
   business: { name: string; timezone: string; addressLine: string; city: string; state: string },

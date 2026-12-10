@@ -10,7 +10,7 @@ describe('amountToCharge', () => {
     expect(amountToCharge(5500, 'FULL', 30)).toBe(5500);
     expect(amountToCharge(5500, 'DEPOSIT', 30)).toBe(1650);
     expect(amountToCharge(3333, 'DEPOSIT', 10)).toBe(334);
-    expect(amountToCharge(100, 'DEPOSIT', 0)).toBe(1); // mínimo 1%
+    expect(amountToCharge(100, 'DEPOSIT', 0)).toBe(1); // * minimum 1%
   });
 });
 

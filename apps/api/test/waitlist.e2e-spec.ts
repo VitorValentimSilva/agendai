@@ -18,7 +18,7 @@ describe('Fila de espera (e2e)', () => {
   });
 
   it('avisa quem está na fila quando um horário é liberado e marca como atendido ao agendar', async () => {
-    // Deixa só um horário livre no dia para este profissional e ocupa esse horário
+    // * Leaves a single free slot that day for this professional and takes that slot
     const slot = await findFreeSlot(ctx, serviceId, professionalId);
     const { slots } = (await ctx.http().get('/availability').query({ serviceId, professionalId, date: slot.date }).expect(200)).body as {
       slots: Array<{ start: string; end: string }>;
@@ -41,14 +41,14 @@ describe('Fila de espera (e2e)', () => {
     const none = await ctx.http().get('/availability').query({ serviceId, professionalId, date: slot.date }).expect(200);
     expect(none.body.slots).toHaveLength(0);
 
-    // Cliente entra na fila
+    // * Customer joins the waitlist
     const joined = await ctx
       .http()
       .post('/waitlist')
       .send({ serviceId, professionalId, date: slot.date, customer: { name: 'Fila Espera', whatsapp: '(19) 95555-2222' } })
       .expect(201);
     expect(joined.body).toMatchObject({ status: 'ACTIVE', date: slot.date, serviceName: 'Corte' });
-    // Entrar de novo não duplica
+    // * Joining again does not duplicate it
     await ctx
       .http()
       .post('/waitlist')
@@ -56,14 +56,14 @@ describe('Fila de espera (e2e)', () => {
       .expect(201);
     expect(await ctx.prisma.waitlistEntry.count({ where: { date: slot.date, customer: { whatsapp: '5519955552222' } } })).toBe(1);
 
-    // Cancelamento libera o horário → aviso por WhatsApp (simulado) com link de agendamento
+    // * The cancellation frees the slot → WhatsApp notice (simulated) with a booking link
     await ctx.http().post(`/appointments/manage/${booked.body.manageToken}/cancel`).expect(201);
     const entry = await ctx.prisma.waitlistEntry.findFirstOrThrow({ where: { token: joined.body.token } });
     expect(entry.status).toBe('NOTIFIED');
     const message = await ctx.prisma.messageLog.findFirstOrThrow({ where: { kind: 'waitlist', customerId: entry.customerId } });
     expect(message.body).toContain(`/n/navalha-de-ouro/agendar?servico=${serviceId}&data=${slot.date}`);
 
-    // Ela agenda → sai da fila como atendida
+    // * She books → leaves the waitlist as served
     await ctx
       .http()
       .post('/appointments')
@@ -71,7 +71,7 @@ describe('Fila de espera (e2e)', () => {
       .expect(201);
     expect((await ctx.prisma.waitlistEntry.findUniqueOrThrow({ where: { id: entry.id } })).status).toBe('BOOKED');
 
-    // Painel lista a fila
+    // * The dashboard lists the waitlist
     const list = await ctx.http().get('/admin/waitlist').set('Cookie', owner).expect(200);
     expect(list.body.find((e: { id: string }) => e.id === entry.id)).toMatchObject({ status: 'BOOKED', customerName: 'Fila Espera' });
   });

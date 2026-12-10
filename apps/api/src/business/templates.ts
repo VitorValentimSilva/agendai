@@ -1,4 +1,4 @@
-/** Modelos iniciais para o cadastro self-service, por segmento. */
+/** Starter templates for self-service sign-up, per segment. */
 export const SEGMENTS = ['barbearia', 'salao', 'clinica', 'estudio'] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
@@ -44,7 +44,7 @@ export const SEGMENT_TEMPLATES: Record<Segment, { label: string; services: Servi
   },
 };
 
-/** Expediente padrão: segunda a sexta 9h–12h e 13h–18h, sábado 9h–13h. */
+/** Default working hours: Monday to Friday 9am–12pm and 1pm–6pm, Saturday 9am–1pm. */
 export const DEFAULT_WORKING_HOURS: Array<{ weekday: number; startMinute: number; endMinute: number }> = [
   ...[1, 2, 3, 4, 5].flatMap((weekday) => [
     { weekday, startMinute: H(9), endMinute: H(12) },

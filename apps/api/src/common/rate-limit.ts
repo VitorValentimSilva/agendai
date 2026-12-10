@@ -15,36 +15,36 @@ import { env } from './env.js';
 import { safeEqual } from './crypto.js';
 
 /**
- * Rate limit por IP e por rota. Com UPSTASH_REDIS_REST_URL/TOKEN (ou KV_REST_API_URL/TOKEN, nomes da
- * integração da Vercel) os contadores ficam no Redis e valem para todas as instâncias serverless.
+ * Rate limit per IP and per route. With UPSTASH_REDIS_REST_URL/TOKEN (or KV_REST_API_URL/TOKEN, the
+ * Vercel integration names) the counters live in Redis and apply to every serverless instance.
  *
- * Substitui o @nestjs/throttler, que ainda é CommonJS e não carrega junto do
- * Nest 12 (ESM) no runtime serverless da Vercel (ERR_REQUIRE_ESM).
- * Sem Redis (ou se ele falhar), conta em memória — por instância.
+ * Replaces @nestjs/throttler, which is still CommonJS and does not load alongside
+ * Nest 12 (ESM) in Vercel's serverless runtime (ERR_REQUIRE_ESM).
+ * Without Redis (or if it fails), counts in memory — per instance.
  */
 export interface RateLimitOptions {
-  /** Requisições permitidas na janela */
+  /** Requests allowed in the window */
   limit: number;
-  /** Tamanho da janela em milissegundos */
+  /** Window size in milliseconds */
   ttlMs: number;
 }
 
 export const RATE_LIMIT_KEY = 'agendai:rate-limit';
 
-/** Token de injeção para trocar o store (testes). */
+/** Injection token to swap the store (tests). */
 export const RATE_LIMIT_STORE = Symbol('RATE_LIMIT_STORE');
 
-/** Define o limite da rota (ou do controlador inteiro). */
+/** Sets the limit of the route (or of the whole controller). */
 export const RateLimit = (options: Partial<RateLimitOptions>) => SetMetadata(RATE_LIMIT_KEY, options);
 
 export const CLIENT_IP_HEADER = 'x-agendai-client-ip';
 export const PROXY_SECRET_HEADER = 'x-agendai-proxy-secret';
 
 /**
- * IP do cliente para o rate limit.
- * O site chama a API pelo proxy do Next: o IP que chega aqui seria o do servidor do site.
- * Por isso o proxy repassa o IP real em `x-agendai-client-ip`, autenticado por PROXY_SECRET
- * (sem o segredo, o header é ignorado — evita que alguém forje outro IP para burlar o limite).
+ * Client IP for the rate limit.
+ * The site calls the API through the Next proxy: the IP that reaches us would be the site server's.
+ * So the proxy forwards the real IP in `x-agendai-client-ip`, authenticated by PROXY_SECRET
+ * (without the secret the header is ignored — prevents forging another IP to bypass the limit).
  */
 export function clientKey(req: Request): string {
   const secret = env.proxySecret;
@@ -64,12 +64,12 @@ export interface Hit {
   resetAt: number;
 }
 
-/** Onde os contadores ficam. Em memória é por instância; no Redis vale para todas. */
+/** Where the counters live. In memory it is per instance; in Redis it applies to all of them. */
 export interface RateLimitStore {
   hit(key: string, ttlMs: number, now: number): Promise<Hit>;
 }
 
-/** Janela fixa em memória (fallback e desenvolvimento). */
+/** Fixed window in memory (fallback and development). */
 export class MemoryRateLimitStore implements RateLimitStore {
   private readonly buckets = new Map<string, Hit>();
   private lastSweep = 0;
@@ -85,7 +85,7 @@ export class MemoryRateLimitStore implements RateLimitStore {
     return Promise.resolve({ ...bucket });
   }
 
-  /** Remove janelas expiradas de vez em quando para o Map não crescer sem limite. */
+  /** Removes expired windows now and then so the Map does not grow without bound. */
   private sweep(now: number): void {
     if (now - this.lastSweep < 60_000) return;
     this.lastSweep = now;
@@ -96,8 +96,8 @@ export class MemoryRateLimitStore implements RateLimitStore {
 }
 
 /**
- * Janela fixa no Upstash Redis pela API REST (um pipeline: INCR + PEXPIRE NX + PTTL).
- * Sem SDK: só fetch, então não há dependência CommonJS no runtime da Vercel.
+ * Fixed window in Upstash Redis through the REST API (one pipeline: INCR + PEXPIRE NX + PTTL).
+ * No SDK: just fetch, so there is no CommonJS dependency in the Vercel runtime.
  */
 export class UpstashRateLimitStore implements RateLimitStore {
   constructor(
@@ -126,7 +126,7 @@ export class UpstashRateLimitStore implements RateLimitStore {
   }
 }
 
-/** Upstash quando configurado (aceita os nomes da integração UPSTASH_* ou KV_*); senão memória. */
+/** Upstash when configured (accepts the UPSTASH_* or KV_* integration names); otherwise memory. */
 export function defaultRateLimitStore(): RateLimitStore | null {
   return env.upstashRestUrl && env.upstashRestToken ? new UpstashRateLimitStore(env.upstashRestUrl, env.upstashRestToken) : null;
 }
@@ -178,7 +178,7 @@ export class RateLimitGuard implements CanActivate {
     return true;
   }
 
-  /** Usa o Redis; se ele falhar ou demorar, conta em memória para não derrubar a API. */
+  /** Uses Redis; if it fails or is slow, counts in memory so the API does not go down. */
   private async hit(key: string, ttlMs: number, now: number): Promise<Hit> {
     if (this.remote) {
       try {

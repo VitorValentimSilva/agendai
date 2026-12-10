@@ -2,7 +2,7 @@ import { applyDecorators, UseGuards } from '@nestjs/common';
 import { ApiCookieAuth, ApiForbiddenResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard.js';
 
-/** Controlador do painel: exige sessão (cookie) e documenta no Swagger. */
+/** Dashboard controller: requires a session (cookie) and documents it in Swagger. */
 export function AdminController(tag: string) {
   return applyDecorators(
     UseGuards(AuthGuard),

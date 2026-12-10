@@ -9,11 +9,11 @@ export const DEMO_SLUG = "navalha-de-ouro";
 
 export function SiteFooter() {
   const business = useBusiness();
-  // Na página do agendamento o negócio vem do próprio agendamento (pode não ser o do domínio atual)
+  // ? On the appointment page the business comes from the appointment itself (it may not match the current domain)
   const onManagePage = usePathname().startsWith("/meu-agendamento");
   const b = onManagePage ? undefined : business.data;
 
-  // Título da aba com o nome do negócio (o site é white-label)
+  // * Tab title with the business name (the site is white-label)
   useEffect(() => {
     if (b && !document.title.includes(b.name)) document.title = `${document.title.split(" · ")[0]} · ${b.name}`;
   }, [b]);

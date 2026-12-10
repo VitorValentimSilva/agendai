@@ -21,7 +21,7 @@ interface JwtPayload {
   pid: string | null;
 }
 
-/** Autentica pelo JWT no cookie httpOnly e aplica @Roles(). */
+/** Authenticates with the JWT in the httpOnly cookie and applies @Roles(). */
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -37,15 +37,15 @@ export class AuthGuard implements CanActivate {
 
     let payload: JwtPayload;
     try {
-      // A audiência impede usar outros JWTs do sistema (ex.: o "state" do OAuth do Google) como sessão.
+      // ! The audience prevents using other JWTs of the system (e.g. the Google OAuth "state") as a session.
       payload = await this.jwt.verifyAsync<JwtPayload>(token, { audience: SESSION_AUDIENCE });
     } catch {
       throw new UnauthorizedException('Sessão expirada. Faça login novamente.');
     }
     if (typeof payload.sub !== 'string' || !payload.sub) throw new UnauthorizedException('Sessão inválida.');
 
-    // Papel, negócio e vínculo vêm sempre do banco: mudanças (ou usuário removido) valem na hora,
-    // sem esperar o token expirar.
+    // ? Role, business and link always come from the database: changes (or a removed user) apply at once,
+    // ? without waiting for the token to expire.
     const dbUser = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: { id: true, businessId: true, role: true, professionalId: true },

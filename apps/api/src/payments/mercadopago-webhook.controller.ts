@@ -26,12 +26,12 @@ export class MercadoPagoWebhookController {
   ) {
     const dataId = String(queryDataId ?? body?.data?.id ?? '');
     const type = queryType ?? body?.type;
-    // Com a chave configurada, a assinatura é obrigatória. Sem ela, seguimos mesmo assim porque
-    // o status é sempre consultado na API do Mercado Pago (uma notificação forjada não muda nada).
+    // ? With the key configured, the signature is mandatory. Without it we still go on, because
+    // ? the status is always fetched from the Mercado Pago API (a forged notification changes nothing).
     if (env.mpWebhookSecret && !validMercadoPagoSignature({ signature, requestId, dataId, secret: env.mpWebhookSecret })) {
       throw new UnauthorizedException('Assinatura inválida.');
     }
-    // Orders API: notificações do evento "Order (Mercado Pago)" chegam com type=order
+    // * Orders API: "Order (Mercado Pago)" event notifications arrive with type=order
     if ((type !== 'order' && type !== 'orders') || !dataId) return { received: true, result: 'ignored' };
     const result = await this.payments.handleNotification(dataId);
     return { received: true, result };

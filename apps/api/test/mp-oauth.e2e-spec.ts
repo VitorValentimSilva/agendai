@@ -2,7 +2,7 @@ import { createTestApp, login, type TestContext } from './helpers.js';
 import { MercadoPagoClient } from '../src/payments/mercadopago.client.js';
 import { decryptSecret } from '../src/common/crypto.js';
 
-/** Mercado Pago falso: OAuth + criação de order. */
+/** Fake Mercado Pago: OAuth + order creation. */
 const fakeMp = {
   exchanged: [] as string[],
   refreshed: [] as string[],
@@ -91,7 +91,7 @@ describe('Conectar Mercado Pago (OAuth) (e2e)', () => {
     process.env.ALLOW_SIMULATIONS = 'false';
     expect((await ctx.http().get('/admin/integrations').set('Cookie', owner).expect(200)).body.mercadoPagoOAuth).toBe(true);
 
-    // Só o dono conecta
+    // * Only the owner can connect
     const barber = await login(ctx, 'barbeiro@agendai.app');
     await ctx.http().get('/admin/integrations/mercadopago/connect').set('Cookie', barber).expect(403);
 
@@ -119,7 +119,7 @@ describe('Conectar Mercado Pago (OAuth) (e2e)', () => {
     expect(fakeMp.created.at(-1)!.accessToken).toBe('oauth-access-1');
     expect(fakeMp.refreshed).toEqual([]);
 
-    // Faltando 1 dia para vencer → renova antes de criar a order e guarda o novo par
+    // * 1 day before expiring → renews before creating the order and stores the new pair
     await ctx.prisma.business.update({ where: { slug }, data: { mercadoPagoTokenExpiresAt: new Date(Date.now() + 86_400_000) } });
     await book('Cliente Renova', '(11) 97777-5555');
     expect(fakeMp.refreshed).toEqual(['oauth-refresh-1']);
@@ -135,7 +135,7 @@ describe('Conectar Mercado Pago (OAuth) (e2e)', () => {
     const stored = await ctx.prisma.business.findUniqueOrThrow({ where: { slug } });
     expect(stored.mercadoPagoTokenEnc).toBeNull();
     expect(stored.mercadoPagoRefreshTokenEnc).toBeNull();
-    // Sem conta e fora da demo, não dá para religar o Pix
+    // * With no account and outside the demo, Pix cannot be turned back on
     await ctx.http().patch('/admin/business').set('Cookie', owner).send({ paymentMode: 'DEPOSIT' }).expect(400);
   });
 });

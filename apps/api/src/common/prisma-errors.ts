@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-/** Violação da exclusion constraint que impede agendamento duplo (SQLSTATE 23P01). */
+/** Violation of the exclusion constraint that prevents double booking (SQLSTATE 23P01). */
 export function isOverlapViolation(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const message = error.message ?? '';
@@ -13,9 +13,9 @@ export function isOverlapViolation(error: unknown): boolean {
 }
 
 /**
- * Conflito de concorrência ao reservar: além da violação da exclusion constraint, inserções
- * simultâneas que colidem nela podem gerar deadlock (40P01) ou falha de serialização (40001).
- * O Postgres aborta só uma das transações — para o cliente é o mesmo caso: o horário foi ocupado.
+ * Concurrency conflict while booking: besides the exclusion constraint violation, simultaneous
+ * inserts that collide on it can raise a deadlock (40P01) or a serialization failure (40001).
+ * Postgres aborts only one of the transactions — for the customer it is the same case: the slot was taken.
  */
 export function isBookingConflict(error: unknown): boolean {
   if (isOverlapViolation(error)) return true;

@@ -29,7 +29,7 @@ export class CalendarPublicController {
     res.send(content);
   }
 
-  /** Retorno do OAuth do Google → volta para o painel. */
+  /** Google OAuth callback → back to the dashboard. */
   @Get('integrations/google/callback')
   @ApiExcludeEndpoint()
   async googleCallback(@Query('code') code: string | undefined, @Query('state') state: string | undefined, @Query('error') error: string | undefined, @Res() res: Response) {

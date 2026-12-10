@@ -3,7 +3,7 @@ import { env } from '../common/env.js';
 
 export const GOOGLE_SCOPES = ['openid', 'email', 'https://www.googleapis.com/auth/calendar.events'];
 
-/** Evento como vem do events.list (só os campos usados para saber se ocupa o horário). */
+/** Event as returned by events.list (only the fields used to tell whether it takes the slot). */
 export interface GoogleListedEvent {
   status?: string;
   transparency?: string;
@@ -23,7 +23,7 @@ export interface GoogleEventBody {
   extendedProperties: { private: Record<string, string> };
 }
 
-/** Cliente REST mínimo do Google (OAuth 2.0 + Calendar API v3). */
+/** Minimal Google REST client (OAuth 2.0 + Calendar API v3). */
 @Injectable()
 export class GoogleClient {
   private readonly tokenCache = new Map<string, { token: string; expiresAt: number }>();
@@ -65,7 +65,7 @@ export class GoogleClient {
     return data.access_token;
   }
 
-  /** Cria ou atualiza o evento; devolve o id. Evento apagado no Google é recriado. */
+  /** Creates or updates the event and returns its id. An event deleted in Google is recreated. */
   async upsertEvent(accessToken: string, calendarId: string, eventId: string | null, body: GoogleEventBody): Promise<string> {
     const base = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`;
     if (eventId) {
@@ -89,7 +89,7 @@ export class GoogleClient {
     return data.id;
   }
 
-  /** Eventos do calendário no intervalo (recorrentes já expandidos). Usa o escopo calendar.events. */
+  /** Calendar events in the range (recurring ones already expanded). Uses the calendar.events scope. */
   async listEvents(accessToken: string, calendarId: string, timeMin: Date, timeMax: Date): Promise<GoogleListedEvent[]> {
     const items: GoogleListedEvent[] = [];
     let pageToken: string | undefined;
@@ -149,7 +149,7 @@ export class GoogleClient {
   }
 }
 
-/** Lê o e-mail do id_token (já veio direto do Google por TLS; usado só para exibição). */
+/** Reads the e-mail from the id_token (it came straight from Google over TLS; used only for display). */
 export function emailFromIdToken(idToken: string | undefined): string | null {
   const payload = idToken?.split('.')[1];
   if (!payload) return null;

@@ -53,9 +53,9 @@ export function BookingFlow() {
   const business = useBusiness();
   const services = useServices();
 
-  // Pré-seleção vinda da página do negócio (?servico=...)
-  // Pré-seleção vinda da página do negócio ou do aviso da fila de espera
-  // (?servico=...&profissional=...&data=AAAA-MM-DD)
+  // * Preselection from the business page (?servico=...)
+  // * Preselection from the business page or from the waitlist notice
+  // * (?servico=...&profissional=...&data=YYYY-MM-DD)
   const preselected = params.get("servico") ?? undefined;
   const preProfessional = preselected ? (params.get("profissional") ?? undefined) : undefined;
   const preDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get("data") ?? "") ? params.get("data")! : undefined;
@@ -71,7 +71,7 @@ export function BookingFlow() {
   const service = services.data?.find((s) => s.id === serviceId);
   const professional = professionals.data?.find((p) => p.id === professionalId);
   const tz = business.data?.timezone ?? "America/Sao_Paulo";
-  // Serviço inválido na URL: volta para a primeira etapa
+  // * Invalid service in the URL: back to the first step
   const step = rawStep > 0 && services.data && !service ? 0 : rawStep;
 
   const go = useCallback((next: number) => {
@@ -118,7 +118,7 @@ export function BookingFlow() {
     },
   });
 
-  // Mesmo cálculo da API (sinal arredondado para cima)
+  // ! Same calculation as the API (deposit rounded up)
   const pixAmount = (() => {
     const b = business.data;
     if (!b || !service || b.paymentMode === "NONE" || service.priceCents <= 0) return 0;
@@ -356,7 +356,7 @@ export function BookingFlow() {
         </div>
       </div>
 
-      {/* Resumo lateral */}
+      {/* * Side summary */}
       <aside className="hidden lg:block" aria-label="Resumo do agendamento">
         <div className="sticky top-24 space-y-4 rounded-2xl border bg-card p-5">
           <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">Seu agendamento</p>

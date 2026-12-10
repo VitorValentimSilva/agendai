@@ -3,7 +3,7 @@ import { safeEqual } from '../common/crypto.js';
 
 export type PaymentMode = 'NONE' | 'DEPOSIT' | 'FULL';
 
-/** Valor a cobrar no Pix (centavos). 0 = não cobra. Sinal arredondado para cima. */
+/** Amount to charge via Pix (cents). 0 = no charge. The deposit is rounded up. */
 export function amountToCharge(priceCents: number, mode: PaymentMode, depositPercent: number): number {
   if (mode === 'NONE' || priceCents <= 0) return 0;
   if (mode === 'FULL') return priceCents;
@@ -12,9 +12,9 @@ export function amountToCharge(priceCents: number, mode: PaymentMode, depositPer
 }
 
 /**
- * Valida o header x-signature das notificações do Mercado Pago:
- * "ts=<timestamp>,v1=<hmac>", com HMAC-SHA256 do manifesto
- * "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" usando a chave secreta.
+ * Validates the x-signature header of Mercado Pago notifications:
+ * "ts=<timestamp>,v1=<hmac>", with an HMAC-SHA256 of the manifest
+ * "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" using the secret key.
  */
 export function validMercadoPagoSignature(args: {
   signature: string | undefined;
@@ -34,13 +34,13 @@ export function validMercadoPagoSignature(args: {
   const ts = parts.ts;
   const v1 = parts.v1;
   if (!ts || !v1) return false;
-  // Rejeita notificações velhas (replay). O ts do Mercado Pago vem em milissegundos.
+  // ! Rejects old notifications (replay). Mercado Pago's ts is in milliseconds.
   const tolerance = args.toleranceSeconds ?? 15 * 60;
   const tsMs = ts.length > 11 ? Number(ts) : Number(ts) * 1000;
   if (!Number.isFinite(tsMs) || Math.abs((args.now ?? new Date()).getTime() - tsMs) > tolerance * 1000) return false;
 
-  // A documentação pede o data.id alfanumérico em minúsculas; ids de order (ORD01...) também são
-  // aceitos como vieram, para não depender de como o Mercado Pago montou a assinatura.
+  // ? The docs ask for the alphanumeric data.id in lowercase; order ids (ORD01...) are also
+  // ? accepted as received, so we do not depend on how Mercado Pago built the signature.
   const candidates = /^[a-z0-9]+$/i.test(args.dataId) ? [...new Set([args.dataId.toLowerCase(), args.dataId])] : [args.dataId];
   return candidates.some((id) => {
     let manifest = `id:${id};`;

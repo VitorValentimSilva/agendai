@@ -13,7 +13,7 @@ import { useInvalidateAdmin, useTimeOffs } from "@/hooks/use-admin";
 import { api, unwrap } from "@/lib/api/client";
 import { DEFAULT_TZ, formatInTz, todayInTz } from "@/lib/format";
 
-/** "2026-11-04T09:00" interpretado no fuso do negócio → ISO UTC */
+/** "2026-11-04T09:00" read in the business time zone → ISO UTC */
 function localToIso(value: string, tz: string): string {
   const [d, t = "00:00"] = value.split("T");
   const [y, m, day] = d!.split("-").map(Number);
@@ -21,7 +21,7 @@ function localToIso(value: string, tz: string): string {
   return new TZDate(y!, m! - 1, day!, h!, min!, 0, tz).toISOString();
 }
 
-/** Lista e cria bloqueios. Sem `professionalId` = negócio inteiro (feriados). */
+/** Lists and creates time off. Without `professionalId` = whole business (holidays). */
 export function TimeOffManager({ professionalId, timezone = DEFAULT_TZ }: { professionalId: string | null; timezone?: string }) {
   const today = todayInTz(timezone);
   const list = useTimeOffs({ from: today, ...(professionalId ? { professionalId } : {}) });

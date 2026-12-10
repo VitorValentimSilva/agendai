@@ -3,11 +3,11 @@ import type { AppointmentStatus } from '@prisma/client';
 const TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
   SCHEDULED: ['CONFIRMED', 'COMPLETED', 'NO_SHOW', 'CANCELED'],
   CONFIRMED: ['SCHEDULED', 'COMPLETED', 'NO_SHOW', 'CANCELED'],
-  // "Faltou" pode ser corrigido para "Concluído" (cliente chegou atrasado).
+  // ? "No-show" can be corrected to "Completed" (the customer arrived late).
   NO_SHOW: ['COMPLETED'],
   COMPLETED: [],
   CANCELED: [],
-  // Pix pendente: o painel pode confirmar (pagamento recebido por fora) ou cancelar.
+  // * Pending Pix: the dashboard can confirm (payment received elsewhere) or cancel.
   PENDING_PAYMENT: ['CONFIRMED', 'CANCELED'],
 };
 
@@ -22,7 +22,7 @@ const LABELS: Record<AppointmentStatus, string> = {
 
 export type TransitionCheck = { ok: true } | { ok: false; reason: string };
 
-/** Regras de mudança de status feitas pelo painel. */
+/** Status change rules applied by the dashboard. */
 export function checkStatusTransition(
   appointment: { status: AppointmentStatus; startsAt: Date },
   next: AppointmentStatus,
@@ -44,7 +44,7 @@ export function checkStatusTransition(
   return { ok: true };
 }
 
-/** O cliente pode cancelar/remarcar pelo link? (respeita a política de cancelamento) */
+/** Can the customer cancel/reschedule through the link? (respects the cancellation policy) */
 export function checkCustomerChange(
   appointment: { status: AppointmentStatus; startsAt: Date },
   policyHours: number,

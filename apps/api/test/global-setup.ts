@@ -1,8 +1,8 @@
 import { execSync } from 'node:child_process';
 
 /**
- * Prepara o banco de TESTES (agendai_test): limpa o schema e aplica todas as
- * migrations, incluindo a exclusion constraint.
+ * Prepares the TEST database (agendai_test): drops the schema and applies every
+ * migration, including the exclusion constraint.
  */
 export default function setup(): void {
   const url =

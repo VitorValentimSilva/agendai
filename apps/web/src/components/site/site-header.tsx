@@ -9,7 +9,7 @@ import { BrandMark } from "./brand";
 
 const SEGMENT_LABEL: Record<string, string> = { barbearia: "Barbearia", salao: "Salão de beleza", clinica: "Clínica", estudio: "Estúdio" };
 
-/** Negócio exibido no cabeçalho. Sem `business`, usa o do domínio/link atual. */
+/** Business shown in the header. Without `business`, uses the one from the current domain/link. */
 export interface HeaderBusiness {
   name: string;
   slug: string;
@@ -18,8 +18,8 @@ export interface HeaderBusiness {
 
 export function SiteHeader({ showCta = true, business: fixed }: { showCta?: boolean; business?: HeaderBusiness | null }) {
   const current = useBusiness();
-  // Página do agendamento: mostra o negócio dono do agendamento, mesmo aberta em outro domínio/link
-  // null = ainda carregando o negócio fixo (não mostra o do domínio nesse meio-tempo)
+  // ? Appointment page: shows the business that owns the appointment, even when opened on another domain/link
+  // ? null = the fixed business is still loading (the domain's one is not shown in the meantime)
   const data = fixed === undefined ? current.data : (fixed ?? undefined);
   const name = data?.name;
   const base = fixed ? `/n/${fixed.slug}` : "";

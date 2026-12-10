@@ -1,7 +1,7 @@
 /**
- * ARQUIVO GERADO — não edite manualmente.
- * Fonte: apps/api/openapi.json
- * Comando: npm run gen:api
+ * GENERATED FILE — do not edit by hand.
+ * Source: apps/api/openapi.json
+ * Command: npm run gen:api
  */
 
 export type paths = {

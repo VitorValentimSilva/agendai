@@ -1,18 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { AppointmentWithRelations } from './appointment.mapper.js';
 
-/** `slot-freed`: o horário antigo de uma remarcação ficou livre (o agendamento continua ativo). */
+/** `slot-freed`: the old slot of a reschedule became free (the appointment stays active). */
 export type AppointmentEvent = 'created' | 'rescheduled' | 'status-changed' | 'canceled' | 'slot-freed';
 
-/** Reage a mudanças em agendamentos (fila de espera, Google Calendar...). */
+/** Reacts to appointment changes (waitlist, Google Calendar...). */
 export interface AppointmentListener {
   onAppointmentEvent(event: AppointmentEvent, appointment: AppointmentWithRelations): Promise<void>;
 }
 
 /**
- * Barramento simples de eventos de agendamento. Os ouvintes são aguardados (em serverless,
- * trabalho "solto" pode ser interrompido quando a resposta termina), mas uma falha num ouvinte
- * nunca derruba a operação principal — só é registrada no log.
+ * Simple appointment event bus. Listeners are awaited (on serverless, "detached"
+ * work can be cut off when the response ends), but a failing listener
+ * never breaks the main operation — it is only logged.
  */
 @Injectable()
 export class AppointmentEvents {

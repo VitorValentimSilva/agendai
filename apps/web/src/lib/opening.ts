@@ -8,7 +8,7 @@ export function describeIntervals(intervals: Array<{ start: number; end: number 
   return intervals.map((i) => `${minutesToHHMM(i.start)}–${minutesToHHMM(i.end)}`).join(" · ");
 }
 
-/** Situação atual no fuso do negócio: aberto agora? */
+/** Current status in the business time zone: open now? */
 export function openStatus(opening: Opening, timezone: string, now = new Date()): { open: boolean; label: string } {
   const z = new TZDate(now.getTime(), timezone);
   const weekday = z.getDay();

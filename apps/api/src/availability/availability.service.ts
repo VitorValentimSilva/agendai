@@ -18,16 +18,16 @@ import {
 export interface AvailabilityQuery {
   business: Business;
   serviceId: string;
-  /** id do profissional ou "any" */
+  /** professional id or "any" */
   professionalId: string;
   now?: Date;
-  /** Painel: ignora antecedência mínima e limite de dias. */
+  /** Dashboard: ignores the minimum notice and the days-ahead limit. */
   relaxed?: boolean;
-  /** Ao remarcar, o próprio agendamento não conta como ocupado. */
+  /** When rescheduling, the appointment itself does not count as busy. */
   excludeAppointmentId?: string;
 }
 
-/** Fonte externa de horários ocupados (ex.: agenda pessoal do Google do profissional). */
+/** External source of busy times (e.g. the professional's personal Google calendar). */
 export interface ExternalBusyProvider {
   busyFor(
     professionals: Array<{ id: string; googleRefreshTokenEnc: string | null; googleCalendarId: string | null }>,
@@ -48,7 +48,7 @@ export class AvailabilityService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Registrado pelo módulo de calendário (evita dependência circular). */
+  /** Registered by the calendar module (avoids a circular dependency). */
   setExternalBusyProvider(provider: ExternalBusyProvider): void {
     this.externalBusy = provider;
   }
@@ -71,7 +71,7 @@ export class AvailabilityService {
     return { service: ctx.service, slots };
   }
 
-  /** Datas (AAAA-MM-DD) entre from e to (inclusive) que têm pelo menos um horário livre. */
+  /** Dates (YYYY-MM-DD) between from and to (inclusive) that have at least one free slot. */
   async availableDays(query: AvailabilityQuery, from: LocalDate, to: LocalDate): Promise<string[]> {
     const days = Math.min(Math.max(diffInCalendarDays(from, to), 0), 62);
     const tz = query.business.timezone;
@@ -111,7 +111,7 @@ export class AvailabilityService {
     }
     const ids = professionals.map((p) => p.id);
 
-    // Painel (relaxed) não consulta a agenda pessoal: o dono decide os encaixes.
+    // ? The dashboard (relaxed) does not check the personal calendar: the owner decides the extra bookings.
     const externalBusyPromise =
       this.externalBusy && !query.relaxed ? this.externalBusy.busyFor(professionals, range, business.timezone) : Promise.resolve(new Map<string, TimeRange[]>());
 
