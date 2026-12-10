@@ -19,7 +19,7 @@ export function StatusBadge({ status }: { status: Appointment["status"] }) {
   return <Badge variant={meta.variant}>{meta.label}</Badge>;
 }
 
-/** Texto do valor considerando o Pix: pago (total ou sinal), aguardando ou estornado. */
+/** Price label taking Pix into account: paid (full or deposit), pending or refunded. */
 export function priceLabel(a: Appointment): string {
   const price = formatPrice(a.priceCents);
   const p = a.payment;

@@ -43,16 +43,16 @@ export function DateSlotPicker({
   onDateChange: (date: string) => void;
   slot: Slot | undefined;
   onSlotChange: (slot: Slot) => void;
-  /** Horário atual (remarcação) — não é oferecido como opção. */
+  /** Current time (reschedule) — not offered as an option. */
   excludeStart?: string;
   /**
-   * Dias da semana em que o negócio abre. Quando informado, dias lotados continuam clicáveis
-   * (para oferecer a fila de espera) e só dias fechados/fora da janela ficam desabilitados.
+   * Weekdays the business is open. When given, fully booked days stay clickable
+   * (to offer the waitlist) and only closed days or days outside the window are disabled.
    */
   openWeekdays?: Set<number>;
-  /** Mostra "Entrar na fila de espera" quando a data escolhida está lotada. */
+  /** Shows "Entrar na fila de espera" when the chosen date is fully booked. */
   allowWaitlist?: boolean;
-  /** Remarcação: consulta a disponibilidade pelo link do agendamento. */
+  /** Reschedule: checks availability through the appointment link. */
   manageToken?: string;
 }) {
   const today = todayInTz(timezone);
@@ -61,7 +61,7 @@ export function DateSlotPicker({
   const available = useMemo(() => new Set(days.data?.days ?? []), [days.data]);
   const slots = useSlots({ serviceId, professionalId, date, manageToken });
 
-  // Seleciona automaticamente o primeiro dia com horário (se nenhuma data foi escolhida)
+  // * Automatically selects the first day with a slot (if no date was chosen)
   useEffect(() => {
     if (!days.data || date) return;
     const first = days.data.days[0];

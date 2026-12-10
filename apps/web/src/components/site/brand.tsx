@@ -1,7 +1,7 @@
 import { Scissors } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Monograma da marca da demo (troque pelo logo do cliente). */
+/** Monogram of the demo brand (replace it with the client's logo). */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span

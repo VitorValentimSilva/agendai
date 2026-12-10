@@ -25,8 +25,8 @@ export function useServiceProfessionals(serviceId: string | undefined) {
 }
 
 /**
- * Dias com horário livre. Com `manageToken` (remarcação), consulta pelo agendamento:
- * vale para qualquer negócio (independe do subdomínio) e o horário atual não conta como ocupado.
+ * Days with a free slot. With `manageToken` (reschedule), it queries through the appointment:
+ * works for any business (regardless of the subdomain) and the current slot does not count as busy.
  */
 export function useAvailableDays(params: { serviceId?: string; professionalId?: string; from: string; to: string; manageToken?: string }) {
   const { manageToken, ...rest } = params;
@@ -75,7 +75,7 @@ export function useAppointmentByToken(token: string) {
   return useQuery({
     queryKey: ["appointment", token],
     queryFn: () => unwrap(api.GET("/appointments/manage/{token}", { params: { path: { token } } })),
-    // Enquanto o Pix está pendente, consulta a cada 4s para mostrar a confirmação sozinho
+    // * While the Pix is pending, polls every 4s to show the confirmation on its own
     refetchInterval: (query) => (query.state.data?.status === "PENDING_PAYMENT" ? 4000 : false),
   });
 }

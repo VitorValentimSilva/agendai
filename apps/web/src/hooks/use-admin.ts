@@ -64,7 +64,7 @@ export function useCustomer(id: string | undefined) {
   });
 }
 
-/** Invalida tudo do painel após uma mudança (agenda, dashboard, clientes...). */
+/** Invalidates everything in the dashboard after a change (schedule, dashboard, customers...). */
 export function useInvalidateAdmin() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: ["admin"] });

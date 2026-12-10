@@ -1,7 +1,7 @@
-// Gera os tipos TypeScript da API a partir do OpenAPI (openapi-typescript).
-// Uso: npm run gen:api [-- <url-ou-arquivo>]
-// Padrão: $OPENAPI_URL ou http://localhost:3001/openapi.json; se a API não estiver
-// rodando, usa ../api/openapi.json (gerado com `npm run openapi` na API).
+// * Generates the API's TypeScript types from OpenAPI (openapi-typescript).
+// * Usage: npm run gen:api [-- <url-or-file>]
+// * Default: $OPENAPI_URL or http://localhost:3001/openapi.json; if the API is not
+// * running, uses ../api/openapi.json (generated with `npm run openapi` in the API).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import openapiTS, { astToString } from "openapi-typescript";
@@ -38,6 +38,6 @@ if (!schema) {
 }
 
 const ast = await openapiTS(schema, { exportType: true, alphabetize: true });
-const banner = `/**\n * ARQUIVO GERADO — não edite manualmente.\n * Fonte: ${used.startsWith("http") ? "API /openapi.json" : "apps/api/openapi.json"}\n * Comando: npm run gen:api\n */\n\n`;
+const banner = `/**\n * GENERATED FILE — do not edit by hand.\n * Source: ${used.startsWith("http") ? "API /openapi.json" : "apps/api/openapi.json"}\n * Command: npm run gen:api\n */\n\n`;
 writeFileSync(OUT, banner + astToString(ast));
 console.log(`✔ Tipos da API gerados em src/lib/api/schema.d.ts (fonte: ${used})`);

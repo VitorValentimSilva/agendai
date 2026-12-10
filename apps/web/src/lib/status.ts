@@ -20,7 +20,7 @@ export const STATUS_VARIANT: Record<Status, "info" | "success" | "secondary" | "
   PENDING_PAYMENT: "warning",
 };
 
-/** Classes dos blocos na agenda */
+/** Classes of the blocks in the schedule */
 export const STATUS_BLOCK: Record<Status, string> = {
   SCHEDULED: "border-info/50 bg-info/15 hover:bg-info/25",
   CONFIRMED: "border-gold/60 bg-gold/20 hover:bg-gold/30",

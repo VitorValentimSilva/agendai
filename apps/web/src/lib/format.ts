@@ -17,7 +17,7 @@ export function formatDuration(minutes: number): string {
   return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
 }
 
-/** Formata um instante (ISO/Date) no fuso do negócio. */
+/** Formats an instant (ISO/Date) in the business time zone. */
 export function formatInTz(value: string | Date, pattern: string, timezone = DEFAULT_TZ): string {
   const date = typeof value === "string" ? parseISO(value) : value;
   return format(new TZDate(date.getTime(), timezone), pattern, { locale: ptBR });
@@ -27,13 +27,13 @@ export const formatTime = (v: string | Date, tz?: string) => formatInTz(v, "HH:m
 export const formatDateLong = (v: string | Date, tz?: string) => formatInTz(v, "EEEE, d 'de' MMMM", tz);
 export const formatDateShort = (v: string | Date, tz?: string) => formatInTz(v, "dd/MM/yyyy", tz);
 
-/** "2026-11-04" → "quarta-feira, 4 de novembro" (data de calendário, sem fuso). */
+/** "2026-11-04" → "quarta-feira, 4 de novembro" (calendar date, no time zone). */
 export function formatLocalDate(date: string, pattern = "EEEE, d 'de' MMMM"): string {
   const [y, m, d] = date.split("-").map(Number);
   return format(new Date(y!, m! - 1, d!), pattern, { locale: ptBR });
 }
 
-/** Date local do navegador ↔ "AAAA-MM-DD" (para o calendário). */
+/** Browser-local Date ↔ "YYYY-MM-DD" (for the calendar). */
 export function toIsoDate(date: Date): string {
   return format(date, "yyyy-MM-dd");
 }
@@ -42,7 +42,7 @@ export function fromIsoDate(value: string): Date {
   return new Date(y!, m! - 1, d!);
 }
 
-/** "Hoje" no fuso do negócio, como AAAA-MM-DD. */
+/** "Today" in the business time zone, as YYYY-MM-DD. */
 export function todayInTz(timezone = DEFAULT_TZ): string {
   return format(new TZDate(Date.now(), timezone), "yyyy-MM-dd");
 }
@@ -64,14 +64,14 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
-/** Minutos desde 00:00 de um instante, no fuso do negócio. */
+/** Minutes since 00:00 of an instant, in the business time zone. */
 export function minutesInTz(value: string | Date, timezone = DEFAULT_TZ): number {
   const date = typeof value === "string" ? parseISO(value) : value;
   const z = new TZDate(date.getTime(), timezone);
   return z.getHours() * 60 + z.getMinutes();
 }
 
-/** Data (AAAA-MM-DD) de um instante no fuso do negócio. */
+/** Date (YYYY-MM-DD) of an instant in the business time zone. */
 export function isoDateInTz(value: string | Date, timezone = DEFAULT_TZ): string {
   return formatInTz(value, "yyyy-MM-dd", timezone);
 }
@@ -82,7 +82,7 @@ export function addDaysIso(date: string, days: number): string {
   return toIsoDate(d);
 }
 
-/** Segunda-feira da semana da data. */
+/** Monday of the date's week. */
 export function startOfWeekIso(date: string): string {
   const d = fromIsoDate(date);
   const diff = (d.getDay() + 6) % 7;

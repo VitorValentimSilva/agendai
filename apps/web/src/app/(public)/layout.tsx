@@ -11,7 +11,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         Pular para o conteúdo
       </a>
       {children}
-      {/* usePathname no rodapé exige Suspense com cacheComponents */}
+      {/* ! usePathname in the footer requires Suspense with cacheComponents */}
       <Suspense fallback={null}>
         <SiteFooter />
       </Suspense>

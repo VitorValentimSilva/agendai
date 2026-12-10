@@ -4,17 +4,17 @@ import { resolveTenant, TENANT_COOKIE } from "@/lib/tenant";
 const SESSION_COOKIE = "agendai_session";
 
 /**
- * Proxy do Next (antigo middleware). Três responsabilidades:
- * 1. Multiempresa: descobre o negócio pelo subdomínio (navalha.seudominio.com) ou pelo link
- *    /n/slug (que grava um cookie e redireciona para a página do negócio).
- * 2. Encaminha para a API (rewrite /api/*) o slug do negócio e o IP real do cliente,
- *    este autenticado por PROXY_SECRET (a API ignora o header sem o segredo).
- * 3. Checagem otimista do painel: sem cookie de sessão, /admin/* vai para o login.
+ * Next proxy (formerly middleware). Three jobs:
+ * 1. Multi-tenant: finds the business from the subdomain (navalha.yourdomain.com) or from the
+ *    /n/slug link (which stores a cookie and redirects to the business page).
+ * 2. Forwards to the API (rewrite /api/*) the business slug and the real client IP,
+ *    the latter authenticated by PROXY_SECRET (the API ignores the header without the secret).
+ * 3. Optimistic dashboard check: without a session cookie, /admin/* goes to the login.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // /n/slug[/resto] → grava o negócio escolhido e redireciona para /resto
+  // * /n/slug[/rest] → stores the chosen business and redirects to /rest
   const tenantLink = /^\/n\/([a-z0-9-]{1,40})(\/.*)?$/.exec(pathname);
   if (tenantLink) {
     const url = new URL(tenantLink[2] || "/", request.url);
@@ -26,7 +26,7 @@ export function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/api/")) {
     const headers = new Headers(request.headers);
-    // Nunca confie nesses headers vindos do navegador
+    // ! Never trust these headers coming from the browser
     headers.delete("x-business-slug");
     headers.delete("x-agendai-client-ip");
     headers.delete("x-agendai-proxy-secret");

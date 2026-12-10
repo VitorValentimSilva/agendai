@@ -23,7 +23,7 @@ function useCountdown(target: string) {
   return { expired: ms === 0, label: `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` };
 }
 
-/** Pix pendente: QR, copia e cola, contagem regressiva. O status é atualizado pela página (polling). */
+/** Pending Pix: QR code, copy and paste, countdown. The status is refreshed by the page (polling). */
 export function PixPayment({ appointment, token }: { appointment: Appointment; token: string }) {
   const queryClient = useQueryClient();
   const payment = appointment.payment!;

@@ -47,7 +47,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // Sessão inválida/expirada → volta ao login
+  // * Invalid/expired session → back to the login
   useEffect(() => {
     if (me.error instanceof ApiError && me.error.status === 401) {
       router.replace(`/admin/login?next=${encodeURIComponent(pathname)}`);

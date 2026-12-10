@@ -12,9 +12,9 @@ import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { hhmmToMinutes, minutesToHHMM, WEEKDAYS } from "@/lib/format";
 
 type Item = Schemas["WorkingHoursItemDto"];
-const ORDER = [1, 2, 3, 4, 5, 6, 0]; // segunda → domingo
+const ORDER = [1, 2, 3, 4, 5, 6, 0]; // * Monday → Sunday
 
-/** Editor do expediente semanal: vários intervalos por dia (ex.: manhã e tarde). */
+/** Weekly working hours editor: several intervals per day (e.g. morning and afternoon). */
 export function WorkingHoursEditor({ professionalId, initial }: { professionalId: string; initial: Item[] }) {
   const invalidate = useInvalidateAdmin();
   const [days, setDays] = useState(() =>

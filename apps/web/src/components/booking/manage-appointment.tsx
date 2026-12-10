@@ -234,7 +234,7 @@ export function ManageAppointment() {
   );
 }
 
-/** Cabeçalho com o negócio dono do agendamento (independe do subdomínio/link em que a página foi aberta). */
+/** Header with the business that owns the appointment (regardless of the subdomain/link the page was opened from). */
 export function ManageHeader() {
   const { token } = useParams<{ token: string }>();
   const appointment = useAppointmentByToken(token);

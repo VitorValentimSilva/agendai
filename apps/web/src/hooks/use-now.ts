@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Relógio que se atualiza periodicamente (evita chamar Date.now() durante o render). */
+/** Clock that updates periodically (avoids calling Date.now() during render). */
 export function useNow(intervalMs = 30_000): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

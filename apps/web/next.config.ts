@@ -15,10 +15,10 @@ const nextConfig: NextConfig = {
     },
   },
   /**
-   * O navegador fala só com o Next. `/api/*` é encaminhado para a API, então o
-   * cookie httpOnly da sessão fica no domínio do site (sem CORS nem cookie de terceiros).
+   * The browser only talks to Next. `/api/*` is forwarded to the API, so the
+   * httpOnly session cookie stays on the site's domain (no CORS and no third-party cookie).
    */
-  /** Cabeçalhos de segurança do site. */
+  /** Site security headers. */
   async headers() {
     return [
       {

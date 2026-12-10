@@ -1,4 +1,4 @@
-/** Máscara de WhatsApp brasileiro: (19) 99999-0000 */
+/** Brazilian WhatsApp mask: (19) 99999-0000 */
 export function maskPhone(value: string): string {
   const d = value.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "").slice(0, 11);
   if (d.length <= 2) return d.length ? `(${d}` : "";
@@ -12,7 +12,7 @@ export function isValidPhone(value: string): boolean {
   return /^\d{2}9?\d{8}$/.test(d);
 }
 
-/** Formata dígitos com DDI (5519999990000) para exibição. */
+/** Formats digits with the country code (5519999990000) for display. */
 export function formatPhone(digits: string): string {
   return maskPhone(digits.replace(/^55/, ""));
 }

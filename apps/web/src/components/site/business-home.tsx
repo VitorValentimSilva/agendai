@@ -38,14 +38,14 @@ export function BusinessHome() {
 
   const b = business.data;
   const status = b ? openStatus(b.openingHours, b.timezone) : null;
-  // Só calculado no cliente (com dados), no fuso do negócio
+  // ! Computed on the client only (with data), in the business time zone
   const todayWeekday = b ? weekdayInTz(b.timezone) : -1;
-  // Ordem segunda → domingo
+  // * Monday → Sunday order
   const week = b ? [...b.openingHours.slice(1), b.openingHours[0]!] : [];
 
   return (
     <>
-      {/* Herói */}
+      {/* * Hero */}
       <section className="bg-grain relative overflow-hidden border-b border-border/60">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 pb-14 sm:px-6 md:grid-cols-[1.25fr_1fr] md:items-center md:pt-20 md:pb-20">
           <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.06 } } }}>
@@ -155,7 +155,7 @@ export function BusinessHome() {
         </div>
       </section>
 
-      {/* Serviços */}
+      {/* * Services */}
       <section id="servicos" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
         <SectionTitle eyebrow="Serviços" title="Escolha o seu e agende em segundos" />
         {services.isError ? (
@@ -204,7 +204,7 @@ export function BusinessHome() {
         )}
       </section>
 
-      {/* Equipe */}
+      {/* * Team */}
       <section id="equipe" className="border-t border-border/60 bg-muted/30">
         <div className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
           <SectionTitle eyebrow="Equipe" title="Profissionais que entendem do assunto" />
@@ -246,7 +246,7 @@ export function BusinessHome() {
   );
 }
 
-/** Nome do negócio com a última palavra em destaque dourado. */
+/** Business name with the last word highlighted in gold. */
 function BusinessName({ name }: { name: string }) {
   const words = name.trim().split(/\s+/);
   if (words.length < 2) return <span className="text-gold italic">{name}</span>;

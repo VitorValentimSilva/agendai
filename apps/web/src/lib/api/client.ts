@@ -2,8 +2,8 @@ import createClient from "openapi-fetch";
 import type { components, paths } from "./schema";
 
 /**
- * Client tipado da API. O navegador fala só com o Next: `/api/*` é reescrito
- * para `${API_URL}/*` (ver next.config.ts), então o cookie httpOnly fica no domínio do site.
+ * Typed API client. The browser only talks to Next: `/api/*` is rewritten
+ * to `${API_URL}/*` (see next.config.ts), so the httpOnly cookie stays on the site's domain.
  */
 export const api = createClient<paths>({ baseUrl: "/api", credentials: "include" });
 
@@ -30,7 +30,7 @@ function messageFrom(body: unknown, status: number): string {
   return "Não foi possível concluir a operação.";
 }
 
-/** Desembrulha a resposta do openapi-fetch: devolve `data` ou lança ApiError com mensagem amigável. */
+/** Unwraps the openapi-fetch response: returns `data` or throws an ApiError with a friendly message. */
 export async function unwrap<T>(
   promise: Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<T> {

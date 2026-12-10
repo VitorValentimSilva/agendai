@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function Stepper({ steps, current, onStepClick }: { steps: string[]; current: number; onStepClick?: (i: number) => void }) {
   return (
     <nav aria-label="Etapas do agendamento" className="w-full">
-      {/* Mobile: barra de progresso compacta */}
+      {/* * Mobile: compact progress bar */}
       <div className="sm:hidden">
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="font-medium">{steps[current]}</span>
@@ -25,7 +25,7 @@ export function Stepper({ steps, current, onStepClick }: { steps: string[]; curr
         </div>
       </div>
 
-      {/* Desktop */}
+      {/* * Desktop */}
       <ol className="hidden items-center sm:flex">
         {steps.map((label, i) => {
           const done = i < current;
