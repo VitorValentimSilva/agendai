@@ -23,7 +23,7 @@ export async function createTestApp(configure?: (builder: TestingModuleBuilder) 
   return { app, prisma, http: () => request(url) };
 }
 
-/** Faz login e devolve o cookie de sessão. */
+/** Logs in and returns the session cookie. */
 export async function login(ctx: TestContext, email: string, password = 'demo1234'): Promise<string> {
   const res = await ctx.http().post('/auth/login').send({ email, password }).expect(200);
   const cookies = res.get('Set-Cookie') ?? [];
@@ -32,7 +32,7 @@ export async function login(ctx: TestContext, email: string, password = 'demo123
   return session.split(';')[0]!;
 }
 
-/** Procura o primeiro dia (a partir de amanhã) com horário livre para o serviço/profissional. */
+/** Finds the first day (from tomorrow on) with a free slot for the service/professional. */
 export async function findFreeSlot(
   ctx: TestContext,
   serviceId: string,

@@ -3,7 +3,7 @@ import { createTestApp, findFreeSlot, login, type TestContext } from './helpers.
 import { MercadoPagoClient } from '../src/payments/mercadopago.client.js';
 import { encryptSecret } from '../src/common/crypto.js';
 
-/** Mercado Pago falso: cria cobranças e responde o status que o teste definir. */
+/** Fake Mercado Pago: creates charges and answers with the status the test sets. */
 const fakeMp = {
   statuses: new Map<string, { status: string; externalReference: string }>(),
   created: [] as Array<{ accessToken: string; amountCents: number; externalReference: string; expirationMinutes?: number }>,
@@ -69,7 +69,7 @@ describe('Pix (e2e)', () => {
     expect(res.body.payment).toMatchObject({ status: 'PENDING', provider: 'SIMULATED', amountCents: Math.ceil(service.priceCents * 0.3) });
     expect(res.body.payment.qrCode).toMatch(/^000201/);
 
-    // O horário fica bloqueado para o mesmo profissional enquanto o Pix está pendente
+    // * The slot stays blocked for the same professional while the Pix is pending
     const blocked = await ctx
       .http()
       .post('/appointments')
@@ -120,10 +120,10 @@ describe('Pix (e2e)', () => {
     expect(created.accessToken).toBe('TEST-TOKEN-NEGOCIO');
     const providerId = `ORD01TEST${fakeMp.created.length}`;
 
-    // Assinatura inválida
+    // * Invalid signature
     await ctx.http().post('/webhooks/mercadopago').query({ 'data.id': providerId, type: 'order' }).set('x-signature', 'ts=1,v1=00').set('x-request-id', 'r1').send({}).expect(401);
 
-    // Ainda pendente na API do MP → nada muda
+    // * Still pending in the MP API → nothing changes
     const pending = await ctx
       .http()
       .post('/webhooks/mercadopago')
@@ -134,7 +134,7 @@ describe('Pix (e2e)', () => {
       .expect(200);
     expect(pending.body.result).toBe('ignored');
 
-    // Aprovado → confirma
+    // * Approved → confirms
     fakeMp.statuses.set(providerId, { status: 'processed', externalReference: created.externalReference });
     const paid = await ctx
       .http()
@@ -148,10 +148,10 @@ describe('Pix (e2e)', () => {
     const view = await ctx.http().get(`/appointments/manage/${res.body.manageToken}`).expect(200);
     expect(view.body).toMatchObject({ status: 'CONFIRMED', payment: { status: 'PAID' } });
 
-    // Pix real não pode ser "simulado"
+    // * A real Pix cannot be "simulated"
     await ctx.http().post(`/appointments/manage/${res.body.manageToken}/simulate-payment`).expect(400);
 
-    // O token nunca volta nas configurações
+    // * The token never comes back in the settings
     const settings = await ctx.http().get('/admin/business').set('Cookie', owner).expect(200);
     expect(settings.body.hasMercadoPagoToken).toBe(true);
     expect(JSON.stringify(settings.body)).not.toContain('TEST-TOKEN');
@@ -162,7 +162,7 @@ describe('Pix (e2e)', () => {
     const created = fakeMp.created.at(-1)!;
     expect(created).toMatchObject({ expirationMinutes: 30, externalReference: expect.any(String) });
     const providerId = `ORD01TEST${fakeMp.created.length}`;
-    // Notificação do tópico antigo (payment) não é processada
+    // * Notification from the old topic (payment) is not processed
     const legacy = await ctx
       .http()
       .post('/webhooks/mercadopago')
@@ -191,10 +191,10 @@ describe('Pix (e2e)', () => {
       const { res, slot } = await book(name, phone);
       const providerId = `ORD01TEST${fakeMp.created.length}`;
       await ctx.prisma.payment.updateMany({ where: { appointment: { manageToken: res.body.manageToken } }, data: { expiresAt: new Date(Date.now() - 1000) } });
-      // Qualquer acesso expira: o agendamento é cancelado e o horário liberado
+      // * Any access expires it: the appointment is cancelled and the slot freed
       const expired = await ctx.http().get(`/appointments/manage/${res.body.manageToken}`).expect(200);
       expect(expired.body.status).toBe('CANCELED');
-      // A order é cancelada no Mercado Pago para o QR parar de aceitar pagamento
+      // * The order is cancelled on Mercado Pago so the QR code stops accepting payment
       expect(fakeMp.canceled).toContain(providerId);
       fakeMp.statuses.set(providerId, { status: 'processed', externalReference: fakeMp.created.at(-1)!.externalReference });
       return { res, slot, providerId };

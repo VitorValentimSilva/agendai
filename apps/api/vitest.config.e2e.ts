@@ -10,7 +10,7 @@ export default defineConfig({
     root: './',
     include: ['test/**/*.e2e-spec.ts'],
     globalSetup: ['./test/global-setup.ts'],
-    // Os arquivos compartilham o mesmo banco: rodar em série evita interferência.
+    // ! The files share the same database: running them serially avoids interference.
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,

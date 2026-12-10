@@ -65,7 +65,7 @@ describe('Concorrência — sem agendamento duplo (e2e)', () => {
       );
       const statuses = responses.map((r) => r.status);
       expect(statuses.every((s) => s === 201 || s === 409)).toBe(true);
-      // No máximo um por profissional livre naquele horário
+      // * At most one per free professional at that time
       expect(statuses.filter((s) => s === 201).length).toBeLessThanOrEqual(slot.professionalIds.length);
       expect(statuses.filter((s) => s === 201).length).toBeGreaterThanOrEqual(1);
     }
@@ -86,7 +86,7 @@ describe('Concorrência — sem agendamento duplo (e2e)', () => {
       }),
     ).rejects.toThrow(/Appointment_no_overlap|23P01|exclusion/i);
 
-    // Um agendamento CANCELADO no mesmo horário é permitido
+    // * A CANCELLED appointment at the same time is allowed
     const ok = await ctx.prisma.appointment.create({
       data: { ...rest, status: 'CANCELED', code: 'CAN-123', manageToken: 'can-token' },
     });

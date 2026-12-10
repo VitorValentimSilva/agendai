@@ -2,7 +2,7 @@ import { createTestApp, findFreeSlot, login, type TestContext } from './helpers.
 import { GoogleClient } from '../src/calendar/google.client.js';
 import { GoogleBusyService } from '../src/calendar/google-busy.service.js';
 
-/** Google falso: registra as chamadas de sincronização. */
+/** Fake Google: records the sync calls. */
 const fakeGoogle = {
   enabled: true,
   calls: [] as Array<{ op: string; eventId?: string | null; summary?: string; status?: string }>,
@@ -21,7 +21,7 @@ const fakeGoogle = {
     fakeGoogle.calls.push({ op: 'delete', eventId });
   },
   async revoke() {},
-  /** Agenda pessoal falsa: eventos devolvidos pelo events.list */
+  /** Fake personal calendar: events returned by events.list */
   personal: [] as Array<{ start: { dateTime: string }; end: { dateTime: string }; extendedProperties?: { private: Record<string, string> } }>,
   async listEvents() {
     return fakeGoogle.personal;
@@ -130,7 +130,7 @@ describe('Relatórios, CSV, feed iCal e Google Calendar (e2e)', () => {
     await ctx.http().post(`/appointments/manage/${booked.body.manageToken}/cancel`).expect(201);
     expect(fakeGoogle.calls.at(-1)).toEqual({ op: 'delete', eventId: 'gev_1' });
 
-    // Compromisso pessoal no Google bloqueia o horário no site (eventos do próprio Agendaí não contam duas vezes)
+    // * A personal Google event blocks the slot on the site (Agendaí's own events are not counted twice)
     const slotsBefore = await ctx.http().get('/availability').query({ serviceId, professionalId: me.professionalId, date: slot.date }).expect(200);
     expect(slotsBefore.body.slots.map((s: { start: string }) => s.start)).toContain(slot.start);
     const end = new Date(new Date(slot.start).getTime() + 30 * 60_000).toISOString();

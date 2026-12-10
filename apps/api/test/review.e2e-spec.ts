@@ -4,7 +4,7 @@ import { PaymentsService } from '../src/payments/payments.service.js';
 import { MessagingService } from '../src/messaging/messaging.service.js';
 import { DEMO_BARBER_EMAIL, DEMO_OWNER_EMAIL, DEMO_SLUG } from '../src/demo/demo-data.js';
 
-/** Regressões da revisão de segurança/concorrência. */
+/** Regressions from the security/concurrency review. */
 describe('Revisão: sessão, Pix simulado, remarcação e concorrência (e2e)', () => {
   let ctx: TestContext;
   let owner: string;
@@ -107,7 +107,7 @@ describe('Revisão: sessão, Pix simulado, remarcação e concorrência (e2e)', 
         expect(res.status).toBe(400);
         expect(res.body.message).toContain('Mercado Pago');
 
-        // Mesmo forçando no banco, o agendamento online não fica preso a um Pix simulado
+        // * Even when forced in the database, the online booking is not stuck on a simulated Pix
         await ctx.prisma.business.update({ where: { slug: 'salao-real' }, data: { paymentMode: 'DEPOSIT' } });
         const service = (await ctx.http().get('/services').set('x-business-slug', 'salao-real').expect(200)).body[0] as { id: string };
         let slot: { start: string } | undefined;
@@ -125,7 +125,7 @@ describe('Revisão: sessão, Pix simulado, remarcação e concorrência (e2e)', 
         expect(booked.body.status).toBe('SCHEDULED');
         expect(booked.body.payment).toBeNull();
 
-        // A demonstração continua simulando
+        // * The demo keeps simulating
         const demo = await ctx.prisma.business.findUniqueOrThrow({ where: { slug: DEMO_SLUG } });
         expect(ctx.app.get(PaymentsService).canSimulate(demo)).toBe(true);
       } finally {
@@ -140,7 +140,7 @@ describe('Revisão: sessão, Pix simulado, remarcação e concorrência (e2e)', 
       await ctx.http().patch(`/admin/appointments/${a.id}/status`).set('Cookie', owner).send({ status: 'CONFIRMED' }).expect(200);
 
       const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(a.startsAt));
-      // Header de outro negócio (como no subdomínio errado) não interfere
+      // * A header from another business (as on the wrong subdomain) does not interfere
       const slots = await ctx.http().get(`/appointments/manage/${a.manageToken}/availability`).set('x-business-slug', 'salao-real').query({ date }).expect(200);
       const starts = (slots.body.slots as Array<{ start: string; professionalIds: string[] }>).map((s) => s.start);
       expect(starts).toContain(a.startsAt);
@@ -173,7 +173,7 @@ describe('Revisão: sessão, Pix simulado, remarcação e concorrência (e2e)', 
           expect(after.payment!.status).toBe('PAID');
           expect(['CONFIRMED', 'CANCELED']).toContain(after.status);
         }
-        // Pago antes da expiração rodar: continua confirmado
+        // * Paid before the expiration ran: stays confirmed
         const a = await book('Pago antes', '(19) 94449-0000');
         const payment = await ctx.prisma.payment.update({ where: { appointmentId: a.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
         await payments.markPaid(payment);
