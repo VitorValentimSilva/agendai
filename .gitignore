@@ -1,4 +1,4 @@
-# Dependências e builds
+# Dependencies and builds
 node_modules/
 dist/
 .next/
@@ -7,7 +7,7 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-# Ambiente
+# Environment
 .env
 .env.*
 !.env.example
@@ -15,7 +15,7 @@ next-env.d.ts
 # Vercel
 .vercel/
 
-# Sistema / editores
+# OS / editors
 .DS_Store
 *.log
 .idea/

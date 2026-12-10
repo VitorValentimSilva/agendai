@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   api:
-    name: API (lint, tipos, unitários e e2e com Postgres)
+    name: API (lint, types, unit and e2e tests with Postgres)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -50,7 +50,7 @@ jobs:
       - run: npm run build
 
   web:
-    name: Web (lint, tipos e build)
+    name: Web (lint, types and build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
