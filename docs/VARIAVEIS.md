@@ -1,5 +1,7 @@
 # Passo a passo das variáveis de ambiente (Vercel)
 
+[English](ENVIRONMENT.md) | **Português**
+
 Onde colocar: Vercel → projeto → **Settings → Environment Variables** → *Add* (ambiente **Production**) → **Save** →
 **Deployments → ⋯ → Redeploy**. Variáveis só valem depois do redeploy.
 
